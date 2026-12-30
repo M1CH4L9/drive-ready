@@ -1,49 +1,42 @@
+<p align="center"><img src="assets/icon.png" width="88" alt="Drive Ready app icon"></p>
+
 # Drive Ready
 
-Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline po skopiowaniu materiałów. Etap 1 zawiera aplikację i dane, a autorskie wyjaśnienia są zaplanowane na etap 2.
+Study for the Polish category B driving theory test on Android. Pick a topic, revisit mistakes, or sit a timed mock exam. Questions, photos, videos and progress stay on your phone. No ads or account required.
 
-## Jak uruchomić wersję testową
+[Instrukcja po polsku](docs/INSTALACJA.md) · [Test results and known limitations](docs/TESTY.md)
 
-1. Skopiuj [Drive-Ready-0.1.0-test.apk](dist/Drive-Ready-0.1.0-test.apk) na telefon z Androidem i otwórz plik. Jeśli Android poprosi o zgodę na instalację z tego źródła, zezwól dla używanego menedżera plików. Po instalacji możesz wyłączyć to uprawnienie.
-2. Możesz zacząć od razu. Wbudowany zestaw ma 378 pytań i wystarcza do uruchomienia egzaminu próbnego.
-3. Aby ćwiczyć wszystkie 2135 pytań, skopiuj **cały [folder B](dist/B)** do katalogu Pobrane na telefonie. Nie rozpakowuj 64 plików ZIP. Na czas kopiowania i importu przygotuj około 8,5 GB wolnego miejsca.
-4. W Drive Ready wybierz **Baza → Wybierz folder B**. Wskaż podfolder B w Pobranych i potwierdź dostęp. Trzymaj aplikację na ekranie. Po przerwaniu importu wybierz ten sam folder, żeby dokończyć brakujące paczki.
-5. Kiedy zobaczysz **2135 / 2135**, możesz usunąć skopiowany folder B z Pobranych na telefonie. Wewnętrzna kopia pozostanie w aplikacji. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa również lokalne postępy.
+## Android preview
 
-Wersja 0.1.0 ma podpis testowy. Aktualizacje tą samą wersją klucza zachowują dane. Przejście na inny podpis przed publicznym wydaniem może wymagać osobnej migracji. Przed etapem 3 trzeba zapewnić przeniesienie postępów, jeśli klucz się zmieni.
+Version **0.1.1** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
 
-## Codzienna nauka
+## What you can do
 
-- **Nauka** zawiera działy i wyszukiwarkę. W trakcie nauki dotknij „Pytanie … z …”, aby przejść do dowolnego pytania z listy. Zdjęcie można otworzyć na pełnym ekranie. Filmy można odtwarzać ponownie.
-- **Egzamin próbny** losuje 32 pytania. Po zakończeniu dotknij odpowiedzi w podsumowaniu, żeby zobaczyć szczegóły. W powtórkach znajdziesz historię ostatnich 20 prób.
-- **Błędy** zachowują poprzednią pomyłkę także po poprawieniu odpowiedzi. Filtr „Tylko do poprawy” pokazuje pytania, które ostatnio rozwiązano błędnie.
-- **Zapisane** to niezależna lista. Użyj ikony zakładki w nagłówku pytania.
-- **Baza** pokazuje, ile materiałów jest na urządzeniu. Wersja lokalna ma wyłączone pobieranie z GitHuba do czasu publikacji.
+- **Study by topic.** Choose from 30 topics, from warning signs to first aid. See how many questions you have tried and how often your latest answers were correct.
+- **Move at your pace.** Use the arrows, jump to a number or search by question text. Checkmarks and crosses show which questions to revisit. Zoom in on photos and replay videos in study mode.
+- **Take a mock exam.** Answer 32 questions in 25 minutes. Aim for 68 out of 74 points and review each answer after finishing.
+- **Review mistakes.** Practise just the questions you missed in one topic, check your previous answer or save a question for later.
+- **Choose a theme.** Use dark mode, switch to light or follow Android. Transitions respect the system setting for reduced motion.
 
-[Zrzuty ekranu](docs/screens) · [Raport testów i ograniczenia](docs/TESTY.md) · [Oficjalny katalog i zasady punktacji](https://www.gov.pl/web/infrastruktura/prawo-jazdy)
+## A look inside
 
-## Jak odtworzyć kompilację
+<table>
+  <tr>
+    <td align="center"><img src="docs/screens/home-dark.png" width="210" alt="Progress and shortcuts in dark mode"><br>Home</td>
+    <td align="center"><img src="docs/screens/topics-dark.png" width="210" alt="Road signs and progress by topic"><br>Topics</td>
+    <td align="center"><img src="docs/screens/study-dark.png" width="210" alt="Study question with numbered navigation and answer feedback"><br>Practice</td>
+    <td align="center"><img src="docs/screens/home-light.png" width="210" alt="Home screen in light mode"><br>Light mode</td>
+  </tr>
+</table>
 
-Stos technologiczny obejmuje Expo SDK 54, React Native, TypeScript, SQLite i lokalny moduł Androida w Kotlinie do importu paczek. Aplikacja używa własnego modułu natywnego i wymaga kompilacji Androida. Expo Go nie zawiera tego modułu.
+## Offline data
 
-Na Windows użyto Node 24, Pythona 3.12, JDK 17, Android SDK 36, NDK 27.1.12297006 i CMake 3.22.1. W tym katalogu narzędzia Androida i JDK są już w `.tools`. Przy odtwarzaniu projektu na innym komputerze skonfiguruj `JAVA_HOME` i `ANDROID_HOME`. W katalogu głównym umieść arkusz XLSX i dwa archiwa ZIP ze strony ministerstwa. Do poniższych poleceń użyj wybranego środowiska wirtualnego Pythona.
+The test APK includes 378 questions. The full category B set from catalogue 072026 contains 2,135 questions including the starter set. The current build imports 64 media packs from a local folder (3.89 GB). The planned public build will download them in the app and check for changes on startup. Verified answer explanations are in development.
 
-```powershell
-npm.cmd ci
-python -m pip install -r tools/requirements.txt
-python tools/materials.py
-python tools/package_data.py --starter
-python tools/verify.py
-./tools/build-test.ps1
-```
+Question source and scoring information come from the [Polish Ministry of Infrastructure](https://www.gov.pl/web/infrastruktura/prawo-jazdy). Topic icons are original illustrations based on [Polish traffic signs](https://eli.gov.pl/api/acts/DU/2019/2310/text.pdf#page=41). Drive Ready is an independent study aid.
 
-Skrypt importu wybiera kategorię B z arkusza „katalog”. Oryginały pozostają bez zmian. Pliki pośrednie znajdują się w `build/`, wynikowe w `dist/B/`. Etap 2 może dopisywać sprawdzone objaśnienia w `tools/explanations.json` pod kluczem `revision` pytania. Każdy wpis ma pola `body`, `source` i `date`. Zmiana treści, klucza lub materiału zmienia identyfikator wersji. Przepis zmieniony niezależnie od pytania wymaga oddzielnej kontroli.
+## Build from source
 
-## Aktualizacje po publikacji
+The app uses React Native, Expo SDK 54, TypeScript, SQLite and a Kotlin module for media import. It requires an Android build. Follow the [Windows build instructions](docs/INSTALACJA.md#jak-odtworzyć-kompilację) to prepare the official spreadsheet and archives, generate the local question bank and build the APK.
 
-1. Polecenie `python tools/monitor.py --check` pobiera aktualny arkusz i odczytuje nagłówki archiwów. Nie publikuje plików.
-2. W etapie 3 przed publikacją sprawdź [warunki ponownego użycia](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego), pochodzenie poszczególnych materiałów, podpis APK i migrację postępów.
-3. W repozytorium docelowym ustaw zmienną Actions `ENABLE_BANK=true` i uruchom ręcznie przepływ [Baza pytań B](.github/workflows/bank.yml). Wymaga uprawnienia do zapisu wydań. Tworzy publiczne wydanie `bank-v1` z danymi. Pełne przetworzenie pobiera oba archiwa. Potrzebne jest miejsce na około 9,54 GB wejścia i około 3,9 GB przekonwertowanych materiałów, z dodatkowym zapasem na narzędzia i pliki tymczasowe.
-4. Przy budowie docelowego APK ustaw `EXPO_PUBLIC_BANK_URL` na `https://github.com/WLASCICIEL/REPO/releases/download/bank-v1/bank.json`. Sprawdź anonimowe pobranie z telefonu i wdrożenie aktualizacji. Nie umieszczaj tokenu w aplikacji.
-5. Harmonogram przewiduje codzienną kontrolę o 04:21 UTC. Jeśli źródła się nie zmieniły, odświeża się tylko czas kontroli. Nowe paczki trafiają do wydania przed indeksem. Aplikacja przy uruchomieniu pełnej bazy sprawdza aktualizacje i pobiera tylko pakiety z brakującymi lub zmienionymi plikami. Ręczne sprawdzenie jest dostępne w zakładce Baza.
-6. Monitoruj błędy kontroli i liczbę plików w wydaniu. [GitHub może zawiesić harmonogram](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) po 60 dniach bez aktywności w publicznym repozytorium. Przed osiągnięciem [limitu plików wydania](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) usuń nieużywane wersje po zakończeniu migracji.
+Once the bank is ready, run `npm run typecheck` and `npm test` to check the app logic.

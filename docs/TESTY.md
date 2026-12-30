@@ -1,4 +1,15 @@
-# Etap 1 · Raport testów Drive Ready 0.1.0
+# Etap 1 · Testy Drive Ready
+
+## 0.1.1 na emulatorze Androida 14
+
+- Kompilacja Androida z numerem 2, testowy APK o sumie SHA-256 `eb6f6b3a1a83c4cc59756adf714002957814a3928e6108ac833539614d719ff8`. Certyfikat jest zgodny z 0.1.0.
+- Instalacja na 0.1.0 zachowała 2135 pytań, błąd, zakładkę i miejsce wznowienia nauki.
+- Sprawdzono ciemny i jasny motyw oraz zachowanie wyboru systemowego po ponownym uruchomieniu.
+- Sprawdzono strzałki, przewijany pasek, poprawną i błędną odpowiedź, ponowienie próby, wyszukiwanie i powrót do pytania 231 z 2135. Po poprawce pasek pokazuje w całości pierwszy numer. Filtr działu z jedną pomyłką zwrócił jedno pytanie.
+- Uruchomiono egzamin z filmem i ze zdjęciem. W trakcie próby pasek numerów i podpowiedzi pozostają ukryte. Sprawdzono powrót do pytań i przerwanie próby.
+- Kontrola typów i 7 testów automatycznych zakończyły się powodzeniem. W tej wersji nie powtarzano całej sesji egzaminacyjnej ani pomiarów płynności na fizycznym telefonie. W logach pozostały ostrzeżenia dotyczące starszej architektury React Native i parametru odtwarzacza `allowsFullscreen`.
+
+## 0.1.0 i wspólna baza pytań
 
 ## Dane
 
