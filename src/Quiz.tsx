@@ -24,7 +24,7 @@ import {
   examSeconds,
 } from "./model";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { stats, remember, saveExam, uri, set } from "./data";
+import { remember, saveExam, uri, set } from "./data";
 import { T, I, Bar, Btn, Tap, Header } from "./ui";
 
 export type Session = {
@@ -38,6 +38,7 @@ export type Session = {
 type Props = {
   session: Session;
   exit: () => void;
+  lastAttempts: Map<string, { correct: number }>;
   saved: Set<number>;
   bookmark: (id: number) => void;
   finish: (a: Picked[]) => void;
@@ -166,7 +167,14 @@ export function Explanation({ q }: { q: Question }) {
   );
 }
 type Phase = "read" | "movie" | "answer";
-export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
+export function Quiz({
+  session,
+  exit,
+  saved,
+  bookmark,
+  finish,
+  lastAttempts,
+}: Props) {
   const {
     s,
     ink,
@@ -196,7 +204,7 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
         review.map(({ q, choice }) => [q.revision, choice === q.key]),
       );
     return new Map(
-      Array.from(stats().last, ([revision, a]) => [revision, !!a.correct]),
+      Array.from(lastAttempts, ([revision, a]) => [revision, !!a.correct]),
     );
   });
   const sessionChoices = useRef(new Map<string, string>());

@@ -151,7 +151,7 @@ function ExitPrompt({
 }
 function scene(id: string, rank: number, child: React.ReactNode) {
   return (
-    <Scene id={id} rank={rank}>
+    <Scene id={id} rank={rank} retainPrevious={id === "quiz"}>
       {child}
     </Scene>
   );
@@ -207,7 +207,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const find = (id: number) => byId.get(id);
   const done = (qs: Question[]) =>
     qs.filter((q) => data.last.has(q.revision)).length;
-  const count = done(all);
+  const count = useMemo(() => done(all), [all, data.last]);
   const resume = resumeKey();
   const saved = [...data.saved].map(find).filter((q): q is Question => !!q);
   const wrong = Array.from(data.errors.values())
@@ -233,12 +233,26 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   }
   function bookmark(id: number) {
     db.toggle(id, data.saved.has(id));
-    refresh(db.stats());
+    const saved = new Set(data.saved);
+    if (!saved.delete(id)) saved.add(id);
+    refresh({ ...data, saved });
+  }
+  // Release the back gesture before querying the complete attempt history.
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+    },
+    [],
+  );
+  function refreshLater() {
+    if (refreshTimer.current) clearTimeout(refreshTimer.current);
+    refreshTimer.current = setTimeout(() => refresh(db.stats()), 145);
   }
   function closeSession() {
     askExit(false);
     quiz(null);
-    refresh(db.stats());
+    refreshLater();
   }
   function back() {
     if (session) {
@@ -246,7 +260,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       else closeSession();
     } else if (result) {
       results(null);
-      refresh(db.stats());
+      refreshLater();
     } else if (page === "Błędy" || page === "Zapisane") go("Powtórki");
     else if (page !== "Start") go("Start");
     else return false;
@@ -382,6 +396,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           session={session}
           exit={back}
           bookmark={bookmark}
+          lastAttempts={data.last}
           saved={data.saved}
           finish={(a) => {
             closeSession();
@@ -674,11 +689,13 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     );
   }
   function learn() {
-    const match = all.filter((q) =>
-      ("" + q.id + " " + q.text)
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
-    );
+    const match = !query
+      ? []
+      : all.filter((q) =>
+          ("" + q.id + " " + q.text)
+            .toLowerCase()
+            .includes(query.toLowerCase().trim()),
+        );
     return (
       <>
         {heading("Nauka")}

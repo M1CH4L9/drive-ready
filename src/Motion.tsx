@@ -37,22 +37,37 @@ export function MotionProvider({ children }: React.PropsWithChildren) {
 }
 
 const ease = Easing.out(Easing.cubic);
-type Frame = { id: string; rank: number; children: React.ReactNode };
+type Frame = {
+  retainPrevious?: boolean;
+  id: string;
+  rank: number;
+  children: React.ReactNode;
+};
 
 // Preserve scroll position and component state on the outgoing screen until it fades.
-export function Scene({ id, rank, children }: Frame) {
+export function Scene({ id, rank, children, retainPrevious }: Frame) {
   const reduced = useReducedMotion();
   const leaving = useLeaving();
   const current = { id, rank, children };
   const previous = useRef<Frame>(current);
+  // Preserve the actual list under a quiz. Never retain an outgoing player.
+  const parked = useRef<Frame | null>(null);
   const [from, setFrom] = useState<Frame | null>(null);
-  const outgoing = previous.current.id !== id ? previous.current : from;
+  const switching = previous.current.id !== id;
+  const outgoing = switching ? previous.current : from;
+  const below = retainPrevious
+    ? switching
+      ? previous.current
+      : parked.current
+    : null;
+  const reverse = !!outgoing && outgoing.rank > rank;
   const progress = useMemo(
     () => new Animated.Value(previous.current.id === id || reduced ? 1 : 0),
     [id, reduced],
   );
   useLayoutEffect(() => {
     if (previous.current.id !== id) setFrom(reduced ? null : previous.current);
+    parked.current = below;
     previous.current = current;
   });
   useLayoutEffect(() => {
@@ -62,7 +77,7 @@ export function Scene({ id, rank, children }: Frame) {
     }
     const anim = Animated.timing(progress, {
       toValue: 1,
-      duration: 185,
+      duration: reverse ? 112 : 155,
       easing: ease,
       useNativeDriver: true,
     });
@@ -70,9 +85,9 @@ export function Scene({ id, rank, children }: Frame) {
       if (finished) setFrom(null);
     });
     return () => anim.stop();
-  }, [progress, reduced, outgoing?.id]);
-  const dir = outgoing && outgoing.rank > rank ? -1 : 1;
-  function layer(frame: Frame, old: boolean) {
+  }, [progress, reduced, outgoing?.id, reverse]);
+  const dir = reverse ? -1 : 1;
+  function layer(frame: Frame, old: boolean, hidden = false) {
     const translateX = progress.interpolate({
       inputRange: [0, 1],
       outputRange: old ? [0, -14 * dir] : [22 * dir, 0],
@@ -86,7 +101,7 @@ export function Scene({ id, rank, children }: Frame) {
         key={frame.id}
         style={[
           StyleSheet.absoluteFill,
-          { opacity, transform: [{ translateX }] },
+          hidden ? { opacity: 0 } : { opacity, transform: [{ translateX }] },
         ]}
         pointerEvents={old ? "none" : "auto"}
         importantForAccessibility={old ? "no-hide-descendants" : "auto"}
@@ -100,7 +115,11 @@ export function Scene({ id, rank, children }: Frame) {
   return (
     <View style={{ flex: 1, overflow: "hidden" }}>
       {[
-        ...(outgoing && !reduced ? [layer(outgoing, true)] : []),
+        ...(outgoing && !reduced
+          ? [layer(outgoing, true)]
+          : below
+            ? [layer(below, true, true)]
+            : []),
         layer(current, false),
       ]}
     </View>
