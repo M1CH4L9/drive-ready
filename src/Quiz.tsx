@@ -1,0 +1,594 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  ScrollView,
+  Image,
+  Modal,
+  Pressable,
+  FlatList,
+  TextInput,
+} from "react-native";
+import { VideoView, useVideoPlayer } from "expo-video";
+import { useEventListener } from "expo";
+import {
+  Question,
+  Picked,
+  labels,
+  clock,
+  score,
+  passed,
+  answerText,
+  examSeconds,
+} from "./model";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { stats, remember, saveExam, uri, set } from "./data";
+import {
+  s,
+  T,
+  ink,
+  muted,
+  red,
+  green,
+  mint,
+  I,
+  Bar,
+  Btn,
+  Tap,
+  Header,
+  soft,
+} from "./ui";
+
+export type Session = {
+  list: Question[];
+  name: string;
+  start: number;
+  exam?: boolean;
+  review?: Picked[];
+  resume?: boolean;
+};
+type Props = {
+  session: Session;
+  exit: () => void;
+  saved: Set<number>;
+  bookmark: (id: number) => void;
+  finish: (a: Picked[]) => void;
+};
+function Movie({
+  q,
+  study,
+  ended,
+  fail,
+}: {
+  q: Question;
+  study: boolean;
+  ended: () => void;
+  fail: () => void;
+}) {
+  const player = useVideoPlayer(uri(q), (p) => {
+    p.play();
+  });
+  useEventListener(player, "playToEnd", ended);
+  useEventListener(player, "statusChange", (e) => {
+    if (e.status === "error") fail();
+  });
+  return (
+    <VideoView
+      style={s.flex}
+      nativeControls={study}
+      allowsFullscreen={study}
+      contentFit="contain"
+      player={player}
+    />
+  );
+}
+export function Explanation({ q }: { q: Question }) {
+  return (
+    <View
+      style={[s.card, { backgroundColor: "#F0F6FF", borderColor: "#DFE9F7" }]}
+    >
+      <View style={s.row}>
+        <I n="info" size={18} />
+        <T w={2}>
+          {q.explanation ? "Dlaczego?" : "Wyjaśnienie w przygotowaniu"}
+        </T>
+      </View>
+      {q.explanation && (
+        <>
+          <T w={0}>{q.explanation.body}</T>
+          <T c={muted} size={13}>
+            {q.explanation.source} · {q.explanation.date}
+          </T>
+        </>
+      )}
+    </View>
+  );
+}
+type Phase = "read" | "movie" | "answer";
+export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
+  const { exam, list, review, name } = session;
+  const [i, index] = useState(session.start);
+  const q = list[i],
+    movie = q.file.endsWith(".mp4");
+  const [choice, choose] = useState("");
+  const [picker, showPicker] = useState(false);
+  const [phrase, setPhrase] = useState("");
+  const seen = React.useMemo(
+    () => (picker ? stats().last : new Map()),
+    [picker],
+  );
+  const [zoom, setZoom] = useState(false);
+  const [failed, fail] = useState(false);
+  const [phase, stage] = useState<Phase>(
+    exam && !q.options.length ? "read" : "answer",
+  );
+  const started = useRef(Date.now()),
+    deadline = useRef(started.current + (q.options.length ? 50000 : 20000));
+  const [now, tick] = useState(started.current);
+  const answers = useRef<Picked[]>([]),
+    lock = useRef(false);
+  const scroll = useRef<ScrollView>(null);
+  const marked = review ? review[i].choice : choice;
+  const reveal = !!review || (!exam && !!choice);
+  const last = i === list.length - 1;
+  function readDone() {
+    if (phase !== "read") return;
+    deadline.current = Date.now() + 15000;
+    stage(movie ? "movie" : "answer");
+    tick(Date.now());
+  }
+  function go(end = false) {
+    if (lock.current) return;
+    lock.current = true;
+    if (exam) {
+      answers.current.push({ q, choice });
+      if (last || end) {
+        const result = answers.current.concat(
+          list.slice(i + 1).map((next) => ({ q: next, choice: "" })),
+        );
+        saveExam(result, score(result));
+        finish(result);
+        return;
+      }
+    }
+    if (last) {
+      if (session.resume) set("resume", null);
+      exit();
+      return;
+    }
+    const next = list[i + 1];
+    if (session.resume) set("resume", { name, id: next.id });
+    choose("");
+    index(i + 1);
+    fail(false);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    stage(exam && !next.options.length ? "read" : "answer");
+    deadline.current = Date.now() + (next.options.length ? 50000 : 20000);
+    tick(Date.now());
+  }
+  useEffect(() => {
+    lock.current = false;
+  }, [i]);
+  useEffect(() => {
+    if (!exam) return;
+    const id = setInterval(() => tick(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [exam]);
+  const total = Math.max(
+    0,
+    Math.ceil((started.current + examSeconds * 1000 - now) / 1000),
+  );
+  const left = Math.max(0, Math.ceil((deadline.current - now) / 1000));
+  useEffect(() => {
+    if (!exam || failed) return;
+    if (!total) go(true);
+    else if (!left && phase === "read") readDone();
+    else if (!left && phase === "answer") go();
+  }, [now, phase]);
+  function pick(v: string) {
+    if (reveal || phase !== "answer" || failed) return;
+    if (
+      exam &&
+      (Date.now() >= deadline.current ||
+        Date.now() >= started.current + examSeconds * 1000)
+    )
+      return;
+    if (!exam) remember(q, v);
+    choose(v);
+  }
+  return (
+    <View style={s.flex}>
+      <Header
+        title={exam ? "Egzamin próbny" : name}
+        back={exit}
+        right={
+          !q.archived && (
+            <Tap
+              label={saved.has(q.id) ? "Usuń z zapisanych" : "Zapisz pytanie"}
+              onPress={() => bookmark(q.id)}
+              style={[
+                s.badge,
+                { backgroundColor: saved.has(q.id) ? mint : "white" },
+              ]}
+            >
+              <I n="bookmark" />
+            </Tap>
+          )
+        }
+      />
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={[s.pad, { gap: 12 }]}
+        key={q.revision}
+      >
+        <View style={s.between}>
+          {exam ? (
+            <T size={13} c={muted}>
+              Pytanie {i + 1} z {list.length} · {q.points} pkt
+            </T>
+          ) : (
+            <Tap
+              label="Wybierz pytanie z listy"
+              style={[s.row, { gap: 6, paddingVertical: 6 }]}
+              onPress={() => {
+                setPhrase("");
+                showPicker(true);
+              }}
+            >
+              <I n="list" c={green} size={17} />
+              <T size={14} c={green}>
+                Pytanie {i + 1} z {list.length}
+              </T>
+              <I n="chevron-down" c={green} size={15} />
+            </Tap>
+          )}
+          {exam ? (
+            <T w={2}>{clock(total)}</T>
+          ) : (
+            <T size={13} c={muted}>
+              {q.points} pkt · #{q.id}
+            </T>
+          )}
+        </View>
+        <Bar progress={(i + 1) / list.length} />
+        {exam && (
+          <View style={s.between}>
+            <T size={14}>
+              {phase === "read"
+                ? "Przeczytaj pytanie"
+                : phase === "movie"
+                  ? "Obejrzyj film"
+                  : "Wybierz odpowiedź"}
+            </T>
+            <T c={left < 6 && phase !== "movie" ? red : green} w={2}>
+              {phase === "movie" ? "▶" : left + " s"}
+            </T>
+          </View>
+        )}
+        {!!q.file && (
+          <View
+            style={{
+              aspectRatio: 16 / 9,
+              backgroundColor: ink,
+              borderRadius: 17,
+              overflow: "hidden",
+            }}
+          >
+            {failed ? (
+              <View style={[s.flex, s.center]}>
+                <T c="white">Nie można odtworzyć materiału.</T>
+              </View>
+            ) : phase === "read" ? (
+              <Tap style={[s.flex, s.center, { gap: 8 }]} onPress={readDone}>
+                <I n={movie ? "play-circle" : "image"} size={34} c={mint} />
+                <T c="white">Pokaż {movie ? "film" : "zdjęcie"}</T>
+              </Tap>
+            ) : movie ? (
+              <Movie
+                key={q.file}
+                q={q}
+                study={!exam}
+                ended={() => {
+                  if (phase === "movie") {
+                    deadline.current = Date.now() + 15000;
+                    tick(Date.now());
+                    stage("answer");
+                  }
+                }}
+                fail={() => fail(true)}
+              />
+            ) : (
+              <Pressable
+                disabled={exam}
+                accessibilityLabel="Powiększ zdjęcie"
+                style={s.flex}
+                onPress={() => setZoom(true)}
+              >
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: uri(q) }}
+                  style={s.flex}
+                  onError={() => fail(true)}
+                />
+                {!exam && (
+                  <View
+                    style={[
+                      s.center,
+                      {
+                        position: "absolute",
+                        right: 8,
+                        bottom: 8,
+                        backgroundColor: "#0009",
+                        padding: 7,
+                        borderRadius: 10,
+                      },
+                    ]}
+                  >
+                    <I n="maximize-2" size={15} c="white" />
+                  </View>
+                )}
+              </Pressable>
+            )}
+          </View>
+        )}
+        {q.archived && (
+          <T c={red}>
+            Wersja archiwalna. Pytanie zmieniono lub wycofano. Widoczny klucz
+            dotyczy dawnego egzaminu.
+          </T>
+        )}
+        <T size={18} w={2}>
+          {q.text}
+        </T>
+        <View
+          style={{ gap: 9, flexDirection: q.options.length ? "column" : "row" }}
+        >
+          {labels(q).map((v, n) => {
+            const correct = reveal && q.key === v,
+              bad = reveal && marked === v && !correct,
+              chosen = marked === v;
+            const color = correct ? green : bad ? red : chosen ? ink : soft;
+            return (
+              <Pressable
+                key={v}
+                disabled={reveal || phase !== "answer" || failed}
+                onPress={() => pick(v)}
+                style={[
+                  s.row,
+                  {
+                    minHeight: 54,
+                    borderWidth: 1.6,
+                    borderColor: color,
+                    borderRadius: 16,
+                    backgroundColor: correct
+                      ? "#E2F8EC"
+                      : bad
+                        ? "#FCE6E6"
+                        : chosen
+                          ? "#DFEBFA"
+                          : "white",
+                    padding: 12,
+                    opacity: phase === "answer" ? 1 : 0.45,
+                  },
+                  !q.options.length && [s.flex, s.center],
+                ]}
+              >
+                {!!q.options.length && (
+                  <View
+                    style={[
+                      s.center,
+                      {
+                        borderRadius: 9,
+                        width: 29,
+                        height: 29,
+                        backgroundColor: chosen || correct ? color : soft,
+                      },
+                    ]}
+                  >
+                    <T w={2} c={chosen || correct ? "white" : ink}>
+                      {v}
+                    </T>
+                  </View>
+                )}
+                <T
+                  size={q.options.length ? 15 : 17}
+                  style={q.options.length ? s.flex : null}
+                  w={chosen || correct ? 2 : 1}
+                >
+                  {q.options[n] || answerText(v)}
+                </T>
+                {(correct || bad) && (
+                  <I
+                    n={correct ? "check-circle" : "x-circle"}
+                    c={color}
+                    size={20}
+                  />
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+        {reveal && (
+          <>
+            <T c={marked === q.key ? green : red} w={2}>
+              {marked === q.key
+                ? "Dobra odpowiedź!"
+                : "Twoja odpowiedź: " +
+                  answerText(marked) +
+                  "  ·  Poprawna: " +
+                  answerText(q.key)}
+            </T>
+            {!exam && !q.archived && <Explanation q={q} />}
+          </>
+        )}
+        {failed && (
+          <T c={red}>Wróć do bazy i sprawdź materiały przed kolejną próbą.</T>
+        )}
+      </ScrollView>
+      <View
+        style={{
+          padding: 14,
+          backgroundColor: "white",
+          borderTopColor: soft,
+          borderTopWidth: 1,
+        }}
+      >
+        {failed ? (
+          <Btn title="Wróć" onPress={exit} />
+        ) : phase === "read" ? (
+          <Btn title="Start" onPress={readDone} icon="play" />
+        ) : (
+          <Btn
+            title={
+              phase === "movie"
+                ? "Trwa film…"
+                : last
+                  ? exam
+                    ? "Zakończ egzamin"
+                    : "Zakończ"
+                  : "Następne pytanie"
+            }
+            icon="arrow-right"
+            disabled={phase === "movie" || (!exam && !reveal)}
+            onPress={() => go()}
+          />
+        )}
+      </View>
+      {picker && (
+        <Modal
+          visible
+          onRequestClose={() => showPicker(false)}
+          animationType="slide"
+        >
+          <SafeAreaView style={s.page}>
+            <Header title="Wybierz pytanie" back={() => showPicker(false)} />
+            <TextInput
+              value={phrase}
+              onChangeText={setPhrase}
+              style={[
+                s.card,
+                {
+                  color: ink,
+                  fontSize: 16,
+                  marginHorizontal: 20,
+                  marginBottom: 12,
+                },
+              ]}
+              placeholderTextColor={muted}
+              placeholder="Szukaj treści lub numeru"
+            />
+            <FlatList
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={s.pad}
+              data={list
+                .map((item, n) => ({ item, n }))
+                .filter(({ item }) =>
+                  (item.id + " " + item.text)
+                    .toLowerCase()
+                    .includes(phrase.toLowerCase().trim()),
+                )}
+              keyExtractor={(row) => row.item.revision}
+              renderItem={({ item: { item, n } }) => {
+                const a = seen.get(item.revision);
+                return (
+                  <Tap
+                    style={[s.card, n === i && { borderColor: green }]}
+                    onPress={() => {
+                      if (i !== n) {
+                        choose("");
+                        index(n);
+                        fail(false);
+                        if (session.resume)
+                          set("resume", { name, id: item.id });
+                      }
+                      showPicker(false);
+                    }}
+                  >
+                    <View style={s.between}>
+                      <T size={13} c={muted}>
+                        {n + 1}. · #{item.id}
+                      </T>
+                      {a && (
+                        <I
+                          size={17}
+                          n={a.correct ? "check-circle" : "x-circle"}
+                          c={a.correct ? green : red}
+                        />
+                      )}
+                    </View>
+                    <T lines={3}>{item.text}</T>
+                  </Tap>
+                );
+              }}
+              ListEmptyComponent={<T c={muted}>Nie znaleziono pytania.</T>}
+            />
+          </SafeAreaView>
+        </Modal>
+      )}
+      <Modal visible={zoom} transparent onRequestClose={() => setZoom(false)}>
+        <Pressable
+          onPress={() => setZoom(false)}
+          style={[s.flex, s.center, { backgroundColor: "#09161FFB" }]}
+        >
+          <Image
+            resizeMode="contain"
+            source={{ uri: uri(q) }}
+            style={{ width: "100%", height: "82%" }}
+          />
+          <T c="white">Dotknij, aby zamknąć</T>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+export function Results({
+  list,
+  back,
+  review,
+}: {
+  list: Picked[];
+  back: () => void;
+  review: (i: number) => void;
+}) {
+  const result = score(list);
+  return (
+    <View style={s.flex}>
+      <Header back={back} title="Wynik egzaminu" />
+      <ScrollView contentContainerStyle={s.pad}>
+        <View style={[s.card, { backgroundColor: ink }]}>
+          <T size={18} c={passed(result) ? mint : "#FFD495"} w={2}>
+            {passed(result) ? "Egzamin zdany!" : "Jeszcze trochę praktyki"}
+          </T>
+          <T size={34} w={3} c="white">
+            {result} / 74 pkt
+          </T>
+          <Bar color={mint} progress={result / 74} />
+          <T c="white">
+            Próg zdania 68 pkt ·{" "}
+            {list.filter((a) => a.q.key === a.choice).length}/32 poprawnych
+          </T>
+        </View>
+        <T size={19} w={2}>
+          Omówienie odpowiedzi
+        </T>
+        {list.map(({ q, choice }, n) => (
+          <Tap key={q.id} style={[s.card, s.row]} onPress={() => review(n)}>
+            <I
+              n={q.key === choice ? "check-circle" : "x-circle"}
+              c={q.key === choice ? green : red}
+            />
+            <View style={s.flex}>
+              <T lines={2}>
+                {n + 1}. {q.text}
+              </T>
+              <T size={13} c={muted}>
+                {answerText(choice)} · {q.key === choice ? q.points : 0}/
+                {q.points} pkt
+              </T>
+            </View>
+            <I n="chevron-right" />
+          </Tap>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}

@@ -1,0 +1,29 @@
+# Etap 1 · Raport testów Drive Ready 0.1.0
+
+## Dane
+
+Na podstawie [katalogu ministerstwa](https://www.gov.pl/web/infrastruktura/prawo-jazdy) w wersji 072026. Lokalny arkusz i plik pobrany w trakcie testów miały tę samą sumę SHA-256 `1d569f59c48c1fb76afd95470b91062d7167305caef4f992a0ef9233dec23300`. Nie sprawdzano identyczności całych oryginalnych ZIP-ów z wersją online. Porównano rozmiary i odczytano nagłówki.
+
+| Kontrola | Wynik |
+| --- | --- |
+| Aktywne pytania kat. B | 2135, w tym 1748 TAK/NIE i 387 A/B/C |
+| Wymagane nazwy załączników | 921 filmów i 780 zdjęć, wszystkie znalezione |
+| Po konwersji i usunięciu duplikatów | 1670 plików, 64 paczki ZIP, 3,89 GB |
+| Integralność paczek | Sprawdzono nazwy, rozmiary i SHA-256 plików. Wszystkie filmy zdekodowano przez FFmpeg, wszystkie zdjęcia przez Pillow |
+| Podpis APK | Android Debug, weryfikacja schematu v2 poprawna |
+| SHA-256 APK | `e5e3fb0d9de449d874dadc66c8701a8ddbb4ffc1e139f9a338312a43150ce550` |
+
+W pytaniach 3759, 3761, 13560 i 13684 zestaw odpowiedzi jest typu A/B/C pomimo oznaczenia podstawowego. W pytaniach 4600 i 7462 jest TAK/NIE pomimo oznaczenia specjalistycznego. W 14063 jest literówka. Interfejs i losowanie korzystają z wariantów i klucza. Zachowano oryginalną odpowiedź i punkty. To decyzja implementacyjna, która wymaga porównania z zachowaniem systemu egzaminacyjnego. [Zasady standardowego egzaminu, § 19](https://eli.gov.pl/api/acts/DU/2023/2659/text.pdf#page=12).
+
+## Sprawdzone na emulatorze Androida 14
+
+- Instalacja APK, uruchomienie bez serwera deweloperskiego i dostęp do 378 pytań zestawu startowego.
+- Przerwanie importu pełnych materiałów. Po ponownym uruchomieniu działał zestaw startowy. Ponowienie wymagało 39 z 64 paczek. Po ukończeniu dostępne były wszystkie pytania.
+- W trybie samolotowym odtworzono film, wyświetlono pytania ze zdjęciami i zakończono egzamin 32 pytań. Celowo pozostawiono część pytań bez odpowiedzi. Podsumowanie pokazało 0 punktów za te pozycje i pozwoliło sprawdzić klucz.
+- Wykonano błędną próbę, dodano zakładkę, sprawdzono listę błędów i ponownie uruchomiono aplikację. Aktualizacja testowego APK zachowała pełną bazę, postępy, błędy i zakładkę. Po kolejnym uruchomieniu wznowiono naukę od wskazanego pytania nr 892.
+
+## Testy automatyczne i ograniczenia
+
+`npm run typecheck` oraz siedem testów `npm test` zakończyły się powodzeniem. Zestaw obejmuje 200 losowań w dwóch bazach, progi 67 i 68, 74 punkty za komplet, formaty, brakujące pliki, archiwalne pytania i odrzucanie niepoprawnych danych. Próbne uruchomienie `tools/monitor.py --check` poprawnie wykryło arkusz i dwie części multimediów.
+
+Podział na 30 działów korzysta z reguł i ręcznych korekt. Wymaga dalszej kontroli treści oraz obrazów, zwłaszcza dla niejednoznacznych pytań. Test dekodowania nie zastępuje merytorycznej oceny sceny. Nie wykonano testu na fizycznym telefonie ani pełnego cyklu publikacji i pobierania przez GitHub. Autorskie wyjaśnienia pozostają do opracowania w etapie 2.

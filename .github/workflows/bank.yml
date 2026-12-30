@@ -1,0 +1,40 @@
+name: Baza pytań B
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 4 * * *'
+permissions:
+  contents: read
+concurrency: drive-ready-catalogue
+jobs:
+  bank:
+    if: vars.ENABLE_BANK == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    env:
+      BANK_TAG: bank-v1
+      ENABLE_BANK: ${{ vars.ENABLE_BANK }}
+      WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - name: Pobierz poprzedni indeks, jeśli wydanie istnieje
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build
+          if gh release view "$BANK_TAG" >/dev/null 2>&1; then
+            gh release download "$BANK_TAG" -p bank.json -O build/previous.json
+          fi
+      - run: python tools/monitor.py
+      - name: Udostępnij zweryfikowane paczki i indeks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/publish.py

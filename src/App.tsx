@@ -1,0 +1,931 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  BackHandler,
+  FlatList,
+  ScrollView,
+  TextInput,
+  View,
+  AppState,
+  Linking,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { useKeepAwake } from "expo-keep-awake";
+import { StatusBar } from "expo-status-bar";
+import { useFonts } from "expo-font";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
+import { Feather } from "@expo/vector-icons";
+import {
+  Question,
+  Picked,
+  draw,
+  reconcileHistory,
+  passed,
+  answerText,
+  bytes,
+  sizeText,
+} from "./model";
+import { Quiz, Results, Session } from "./Quiz";
+import {
+  I,
+  Icon,
+  Btn,
+  Logo,
+  Landscape,
+  Tap,
+  T,
+  Bar,
+  s,
+  ink,
+  muted,
+  soft,
+  green,
+  mint,
+  red,
+  bg,
+  Header,
+} from "./ui";
+import * as db from "./data";
+
+type Page =
+  "Start" | "Nauka" | "Powtórki" | "Baza" | "Egzamin" | "Błędy" | "Zapisane";
+const tabs: [Page, Icon][] = [
+  ["Start", "home"],
+  ["Nauka", "book-open"],
+  ["Powtórki", "repeat"],
+  ["Baza", "database"],
+];
+const symbols: Icon[] = [
+  "alert-triangle",
+  "plus-square",
+  "alert-circle",
+  "map",
+  "disc",
+  "minus",
+  "slash",
+  "sun",
+  "user",
+  "file-text",
+  "users",
+  "tool",
+  "link",
+  "fast-forward",
+  "shuffle",
+  "pause-circle",
+  "log-in",
+  "git-merge",
+  "user-check",
+  "wind",
+  "bell",
+  "corner-up-right",
+  "clock",
+  "rotate-ccw",
+  "info",
+  "navigation",
+  "git-branch",
+  "settings",
+  "map-pin",
+  "shield",
+];
+const date = (v: number | string) => new Date(v).toLocaleDateString("pl-PL");
+const resumeKey = () =>
+  db.get<{ id: number; name: string } | null>("resume", null);
+
+function Awake() {
+  useKeepAwake();
+  return null;
+}
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <SafeAreaView style={s.page}>
+        <Main />
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+function Main() {
+  const [fonts, error] = useFonts({
+    Inter_400Regular,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    ...Feather.font,
+  });
+  const [lib, library] = useState<db.Library | null>(null);
+  const [page, show] = useState<Page>("Start");
+  const [data, refresh] = useState(db.stats);
+  const [session, quiz] = useState<Session | null>(null);
+  const [result, results] = useState<Picked[] | null>(null);
+  const [query, search] = useState("");
+  const [progress, busy] = useState("Przygotowuję materiały…");
+  const [message, note] = useState("");
+  const [retry, again] = useState(0);
+  const [fixedOnly, filter] = useState(false);
+  const canUpdate = useRef(false);
+  const current = lib || db.local;
+  const bank = current.bank,
+    full = current.full;
+  const all = db.active(current);
+  const byId = useMemo(() => new Map(all.map((q) => [q.id, q])), [all]);
+  const find = (id: number) => byId.get(id);
+  const done = (qs: Question[]) =>
+    qs.filter((q) => data.last.has(q.revision)).length;
+  const count = done(all);
+  const resume = resumeKey();
+  const saved = [...data.saved].map(find).filter((q): q is Question => !!q);
+  const wrong = Array.from(data.errors.values())
+    .map((a) => find(a.qid))
+    .filter((q): q is Question => !!q && data.errors.has(q.revision));
+  const open = wrong.filter((q) => !data.last.get(q.revision)?.correct);
+  const topics = useMemo(
+    () =>
+      bank.topics
+        .map((name, i) => ({
+          name,
+          icon: symbols[i] || "book",
+          list: all.filter((q) => q.topic === name),
+        }))
+        .filter((t) => t.list.length),
+    [all, bank],
+  );
+  const inQuiz = useRef(false);
+  inQuiz.current = !!session || !!result;
+
+  function go(p: Page) {
+    search("");
+    show(p);
+  }
+  function bookmark(id: number) {
+    db.toggle(id, data.saved.has(id));
+    refresh(db.stats());
+  }
+  function back() {
+    if (session) {
+      const close = () => {
+        quiz(null);
+        refresh(db.stats());
+      };
+      if (session.exam)
+        Alert.alert("Przerwać egzamin?", "Ta próba nie zostanie zapisana.", [
+          { text: "Wróć do pytań" },
+          { text: "Przerwij", onPress: close },
+        ]);
+      else close();
+    } else if (result) {
+      results(null);
+      refresh(db.stats());
+    } else if (page === "Błędy" || page === "Zapisane") go("Powtórki");
+    else if (page !== "Start") go("Start");
+    else return false;
+    return true;
+  }
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", back);
+    return () => sub.remove();
+  });
+  async function update(from: db.Library, folder = false, auto = false) {
+    if (!canUpdate.current || inQuiz.current) return;
+    canUpdate.current = false;
+    try {
+      if (!auto) {
+        busy(folder ? "Wskaż folder B…" : "Sprawdzam aktualizacje…");
+        note("");
+      }
+      const next = folder ? db.initial : await db.remote(from);
+      if (!next) {
+        if (!auto) note("Masz najnowszą dostępną wersję.");
+        if (auto) refresh(db.stats());
+        return;
+      }
+      if (inQuiz.current) return;
+      busy("Sprawdzam pliki…");
+      const ready = await db.install(next, busy, folder);
+      library(ready);
+      refresh(db.stats());
+      note("Pełna baza jest gotowa do nauki offline.");
+    } catch (e) {
+      note(
+        (e instanceof Error ? e.message : "Błąd pobierania.").slice(0, 170) +
+          " Możesz spróbować ponownie.",
+      );
+    } finally {
+      canUpdate.current = true;
+      busy("");
+    }
+  }
+  useEffect(() => {
+    db.boot()
+      .then((l) => {
+        library(l);
+        busy("");
+        canUpdate.current = true;
+        if (l.full && db.url) void update(l, false, true);
+      })
+      .catch(() => {
+        busy("");
+        note("Nie udało się rozpakować materiałów. Sprawdź wolne miejsce.");
+      });
+  }, [retry]);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (
+        state === "active" &&
+        lib?.full &&
+        db.url &&
+        Date.now() - db.get("checked", 0) > 6 * 3600000
+      )
+        void update(lib, false, true);
+    });
+    return () => sub.remove();
+  }, [lib]);
+  function start(name: string, list: Question[], i = 0, resumable = true) {
+    if (!list.length || progress) return;
+    if (resumable) db.set("resume", { name, id: list[i].id });
+    quiz({ list, name, start: i, resume: resumable });
+  }
+  function resumeStudy() {
+    const t = topics.find((t) => t.name === resume?.name);
+    const list = t?.list || all;
+    if (!resume || !find(resume.id)) go("Nauka");
+    else
+      start(
+        t?.name || "Wszystkie pytania",
+        list,
+        Math.max(
+          0,
+          list.findIndex((q) => q.id === resume.id),
+        ),
+      );
+  }
+  if ((!fonts && !error) || !lib || progress)
+    return (
+      <View style={[s.flex, s.center, { gap: 16, padding: 24 }]}>
+        <Logo />
+        {fonts && (
+          <>
+            <T size={20} w={2}>
+              {progress || message}
+            </T>
+            {progress ? (
+              <>
+                <Awake />
+                <ActivityIndicator color={green} />
+              </>
+            ) : (
+              <Btn
+                title="Spróbuj ponownie"
+                onPress={() => {
+                  busy("Przygotowuję materiały…");
+                  again(retry + 1);
+                }}
+              />
+            )}
+          </>
+        )}
+      </View>
+    );
+  if (session)
+    return (
+      <>
+        {session.exam && <Awake />}
+        <Quiz
+          session={session}
+          exit={back}
+          bookmark={bookmark}
+          saved={data.saved}
+          finish={(a) => {
+            quiz(null);
+            results(a);
+            refresh(db.stats());
+          }}
+        />
+      </>
+    );
+  if (result)
+    return (
+      <Results
+        list={result}
+        back={back}
+        review={(i) =>
+          quiz({
+            list: result.map((a) => a.q),
+            review: result,
+            start: i,
+            name: "Omówienie",
+          })
+        }
+      />
+    );
+  function tile(
+    title: string,
+    n: Icon,
+    color: string,
+    shade: string,
+    goTo: Page,
+    num: number,
+  ) {
+    return (
+      <Tap
+        onPress={() => go(goTo)}
+        style={[s.flex, s.card, { padding: 15, gap: 11 }]}
+      >
+        <View style={s.between}>
+          <View
+            style={[
+              s.badge,
+              {
+                width: 37,
+                height: 37,
+                borderRadius: 13,
+                backgroundColor: shade,
+              },
+            ]}
+          >
+            <I n={n} size={19} c={color} />
+          </View>
+          <T size={23} w={2}>
+            {num}
+          </T>
+        </View>
+        <View style={s.between}>
+          <T w={2} size={16}>
+            {title}
+          </T>
+          <I n="chevron-right" size={18} c={muted} />
+        </View>
+      </Tap>
+    );
+  }
+  const tiles = (
+    <View style={s.row}>
+      {tile("Błędy", "x-circle", red, "#FFE9E6", "Błędy", wrong.length)}
+      {tile(
+        "Zapisane",
+        "bookmark",
+        "#315BAB",
+        "#E6EEFF",
+        "Zapisane",
+        saved.length,
+      )}
+    </View>
+  );
+  const heading = (t: string) => (
+    <T size={26} w={3} style={{ paddingVertical: 6 }}>
+      {t}
+    </T>
+  );
+  const searchBox = (hint: string) => (
+    <View style={[s.card, s.row, { padding: 11, borderRadius: 15 }]}>
+      <I n="search" c={muted} size={18} />
+      <TextInput
+        style={[s.flex, { fontSize: 15, color: ink, padding: 0, height: 28 }]}
+        placeholder={hint}
+        placeholderTextColor={muted}
+        value={query}
+        onChangeText={search}
+      />
+      {!!query && (
+        <Tap onPress={() => search("")}>
+          <I n="x" size={18} />
+        </Tap>
+      )}
+    </View>
+  );
+  const source = db.get("source", bank.checkedAt || bank.created);
+  const bankInfo = (
+    <Tap
+      style={[
+        s.row,
+        {
+          backgroundColor: full ? "#E5F5EF" : "#FFF2D7",
+          borderRadius: 15,
+          padding: 13,
+        },
+      ]}
+      onPress={() => go("Baza")}
+    >
+      <I
+        n={full ? "check-circle" : "download"}
+        size={19}
+        c={full ? green : "#965415"}
+      />
+      <View style={s.flex}>
+        <T size={14} w={2}>
+          {full
+            ? "Pełna baza offline"
+            : "Zestaw startowy · " + all.length + " pytań"}
+        </T>
+        {full && !!db.url && Date.now() - Date.parse(source) > 3 * 86400000 && (
+          <T size={13} c={red}>
+            Sprawdź aktualność bazy
+          </T>
+        )}
+        {!full && (
+          <T size={13} c="#78562D">
+            {db.url ? "Pobierz" : "Zaimportuj"} komplet ·{" "}
+            {bank.questions.length} pytań
+          </T>
+        )}
+      </View>
+      <I n="chevron-right" size={17} />
+    </Tap>
+  );
+  const history = (
+    <>
+      <T size={19} w={2}>
+        Ostatnie egzaminy
+      </T>
+      {data.exams.length ? (
+        data.exams.map((h) => (
+          <Tap
+            key={h.id}
+            style={[s.card, s.row]}
+            onPress={() => results(reconcileHistory(db.history(h.id), all))}
+          >
+            <I
+              n={passed(h.score) ? "check-circle" : "x-circle"}
+              c={passed(h.score) ? green : red}
+            />
+            <View style={s.flex}>
+              <T w={2}>{h.score} / 74 pkt</T>
+              <T c={muted} size={13}>
+                {date(h.time)} · {passed(h.score) ? "Zdany" : "Niezdany"}
+              </T>
+            </View>
+            <I n="chevron-right" />
+          </Tap>
+        ))
+      ) : (
+        <T c={muted} w={0}>
+          Po pierwszym egzaminie znajdziesz tu wynik i omówienie odpowiedzi.
+        </T>
+      )}
+    </>
+  );
+  const pending = !!resume && !!find(resume.id);
+
+  function home() {
+    return (
+      <>
+        <View style={[s.between, { paddingVertical: 5 }]}>
+          <View style={[s.row, { gap: 9 }]}>
+            <Logo />
+            <T w={3} size={21}>
+              Drive Ready
+            </T>
+          </View>
+          <View
+            style={[s.tag, { backgroundColor: "#DFE9ED", alignSelf: "center" }]}
+          >
+            <T size={13} w={2}>
+              Kat. B
+            </T>
+          </View>
+        </View>
+        <Tap
+          style={{
+            borderRadius: 25,
+            overflow: "hidden",
+            backgroundColor: "#D6F1F1",
+            padding: 20,
+            minHeight: 198,
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+          onPress={resumeStudy}
+        >
+          <Landscape />
+          <View style={{ width: "63%", gap: 4 }}>
+            <T style={s.tiny} c={green} w={3}>
+              Nauka teorii
+            </T>
+            <T size={25} w={3} lines={3}>
+              {pending
+                ? resume!.name.length > 27
+                  ? "Wróć do nauki"
+                  : resume!.name
+                : "Gotowy do\njazdy?"}
+            </T>
+          </View>
+          <View
+            style={[
+              s.row,
+              {
+                alignSelf: "flex-start",
+                backgroundColor: ink,
+                borderRadius: 15,
+                paddingVertical: 13,
+                paddingHorizontal: 17,
+              },
+            ]}
+          >
+            <T w={2} c="white">
+              {pending ? "Kontynuuj" : "Ucz się"}
+            </T>
+            <I n="arrow-right" size={18} c={mint} />
+          </View>
+        </Tap>
+        <View style={[s.card, { gap: 12 }]}>
+          <View style={s.between}>
+            <T size={16} w={2}>
+              Twój postęp
+            </T>
+            <T w={2} c={green}>
+              {count > 0 && count < all.length / 100
+                ? "<1"
+                : Math.floor((count / all.length) * 100)}
+              %
+            </T>
+          </View>
+          <Bar progress={count / all.length} />
+          <View style={s.between}>
+            <T size={13} c={muted}>
+              {count} z {all.length} pytań
+            </T>
+            <T c={muted} size={13}>
+              {open.length} do poprawy
+            </T>
+          </View>
+        </View>
+        <Tap
+          style={[
+            s.row,
+            { padding: 17, backgroundColor: ink, borderRadius: 21 },
+          ]}
+          onPress={() => go("Egzamin")}
+        >
+          <View style={[s.badge, { backgroundColor: "#28485C" }]}>
+            <I n="clipboard" c={mint} />
+          </View>
+          <View style={s.flex}>
+            <T w={2} c="white" size={17}>
+              Egzamin próbny
+            </T>
+            <T size={13} c="#CFDEE5">
+              32 pytania · 25 minut
+            </T>
+          </View>
+          <I n="arrow-up-right" c={mint} />
+        </Tap>
+        {tiles}
+        {bankInfo}
+      </>
+    );
+  }
+  function learn() {
+    const match = all.filter((q) =>
+      ("" + q.id + " " + q.text)
+        .toLowerCase()
+        .includes(query.toLowerCase().trim()),
+    );
+    return (
+      <>
+        {heading("Nauka")}
+        {searchBox("Szukaj działu, treści lub numeru")}
+        {!query && (
+          <Btn
+            title="Wszystkie pytania"
+            onPress={() => start("Wszystkie pytania", all)}
+            icon="arrow-right"
+          />
+        )}
+        {topics
+          .filter((t) =>
+            t.name.toLowerCase().includes(query.toLowerCase().trim()),
+          )
+          .map((t) => (
+            <Tap
+              key={t.name}
+              style={[s.card, s.row, { padding: 14 }]}
+              onPress={() => start(t.name, t.list)}
+            >
+              <View style={[s.badge, { backgroundColor: "#E0F4EB" }]}>
+                <I n={t.icon} c={green} />
+              </View>
+              <View style={[s.flex, { gap: 8 }]}>
+                <T w={2}>{t.name}</T>
+                <Bar progress={done(t.list) / t.list.length} />
+              </View>
+              <T size={13} c={muted}>
+                {done(t.list)}/{t.list.length}
+              </T>
+            </Tap>
+          ))}
+        {!!query && (
+          <>
+            <T w={2}>Pasujące pytania ({match.length})</T>
+            {match.slice(0, 60).map((q, i) => (
+              <Tap
+                key={q.id}
+                onPress={() => start("Wyniki wyszukiwania", match, i, false)}
+                style={s.card}
+              >
+                <T c={green} size={12}>
+                  #{q.id} · {q.topic}
+                </T>
+                <T>{q.text}</T>
+              </Tap>
+            ))}
+            {match.length > 60 && (
+              <T c={muted}>Doprecyzuj wyszukiwanie, aby zawęzić listę.</T>
+            )}
+          </>
+        )}
+        {!full && bankInfo}
+      </>
+    );
+  }
+  function bankPage() {
+    return (
+      <>
+        {heading("Baza pytań")}
+        <View style={s.card}>
+          <View style={s.row}>
+            <View style={[s.badge, { backgroundColor: "#E0F4EB" }]}>
+              <I n="database" c={green} />
+            </View>
+            <View style={s.flex}>
+              <T w={2} size={18}>
+                {full ? "Pełna baza" : "Zestaw startowy"}
+              </T>
+              <T size={13} c={muted}>
+                Kategoria B · język polski
+              </T>
+            </View>
+          </View>
+          <T size={26} w={3}>
+            {all.length} / {bank.questions.length}
+          </T>
+          <Bar progress={all.length / bank.questions.length} />
+          <T w={0} c={muted}>
+            Pytania dostępne bez internetu
+          </T>
+          {!full && (
+            <T w={0}>
+              Pełny pakiet ze zdjęciami i filmami zajmuje ok.{" "}
+              {sizeText(bytes(bank.packs))}.{" "}
+              {db.url
+                ? "Zalecamy pobieranie przez Wi-Fi."
+                : "Skopiuj folder B z paczkami ZIP do folderu Pobrane na telefonie. Wybierz folder B poniżej."}
+            </T>
+          )}
+          {!!db.url && (
+            <Btn
+              title={full ? "Sprawdź aktualizacje" : "Pobierz pełną bazę"}
+              icon="download"
+              onPress={() => update(current)}
+            />
+          )}
+          {!full && (
+            <Btn
+              title="Wybierz folder B"
+              light={!!db.url}
+              icon="folder"
+              onPress={() => update(current, true)}
+            />
+          )}
+          {!!message && <T c={muted}>{message}</T>}
+        </View>
+        <View style={s.card}>
+          <T w={2} size={17}>
+            Aktualność materiałów
+          </T>
+          <T w={0}>
+            Pakiet z {date(bank.created)} ·{" "}
+            {bank.tag === "local" ? "wersja testowa" : bank.tag}
+          </T>
+          {db.url ? (
+            <>
+              <T w={0}>Ostatnia kontrola źródła: {date(source)}</T>
+              <T w={0}>
+                Sprawdzenie w telefonie:{" "}
+                {db.get("checked", 0)
+                  ? date(db.get("checked", 0))
+                  : "jeszcze nie sprawdzono"}
+              </T>
+              {Date.now() - Date.parse(source) > 3 * 86400000 && (
+                <T c={red}>
+                  Nie udało się potwierdzić aktualności źródła w ostatnich
+                  dniach.
+                </T>
+              )}
+            </>
+          ) : (
+            <T w={0} c={muted}>
+              Katalog 072026. Aktualizacje internetowe będą dostępne po
+              publikacji na GitHubie.
+            </T>
+          )}
+          <T w={0} c={muted}>
+            Wyjaśnienia są przygotowywane oddzielnie. Postępy są przechowywane
+            tylko na tym urządzeniu.
+          </T>
+        </View>
+        <Tap
+          style={s.card}
+          onPress={() =>
+            Linking.openURL("https://www.gov.pl/web/infrastruktura/prawo-jazdy")
+          }
+        >
+          <View style={s.between}>
+            <T w={2}>Ministerstwo Infrastruktury</T>
+            <I n="external-link" size={18} />
+          </View>
+          <T w={0} size={13} c={muted}>
+            Źródło pytań i materiałów. Filmy przekonwertowano do MP4, obrazy do
+            JPEG. Podział na tematy jest autorski.
+          </T>
+        </Tap>
+      </>
+    );
+  }
+  if (page === "Błędy" || page === "Zapisane") {
+    const errors = page === "Błędy",
+      list = errors ? (fixedOnly ? open : wrong) : saved;
+    return (
+      <View style={s.flex}>
+        <Header back={back} title={page + " · " + list.length} />
+        <FlatList
+          contentContainerStyle={s.pad}
+          data={list}
+          keyExtractor={(q) => String(q.id)}
+          ListHeaderComponent={
+            <View style={{ gap: 12 }}>
+              {errors && (
+                <Tap style={s.row} onPress={() => filter(!fixedOnly)}>
+                  <I n={fixedOnly ? "check-square" : "square"} c={green} />
+                  <T>Tylko do poprawy ({open.length})</T>
+                </Tap>
+              )}
+              {!!list.length && (
+                <Btn
+                  title="Rozwiąż ponownie"
+                  icon="repeat"
+                  onPress={() => start(page, list, 0, false)}
+                />
+              )}
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={s.card}>
+              <T w={0}>
+                {errors
+                  ? "Brak błędów na tej liście."
+                  : "Dotknij zakładki przy pytaniu, żeby je tu zapisać."}
+              </T>
+            </View>
+          }
+          renderItem={({ item: q, index: i }) => {
+            const a = errors
+              ? data.errors.get(q.revision)
+              : data.last.get(q.revision);
+            return (
+              <Tap
+                style={s.card}
+                onPress={() =>
+                  a
+                    ? quiz({
+                        name: page,
+                        start: i,
+                        list,
+                        review: list.map((r) => ({
+                          q: r,
+                          choice:
+                            (errors ? data.errors : data.last).get(r.revision)
+                              ?.choice || "",
+                        })),
+                      })
+                    : start(page, list, i, false)
+                }
+              >
+                <View style={s.between}>
+                  <T c={green} size={12} style={s.flex}>
+                    #{q.id} · {q.topic}
+                  </T>
+                  <I n="chevron-right" size={16} />
+                </View>
+                <T lines={3}>{q.text}</T>
+                {a && (
+                  <T size={13} c={muted}>
+                    Zaznaczono: {answerText(a.choice)} · Poprawna:{" "}
+                    {answerText(q.key)}
+                  </T>
+                )}
+                {errors && !!data.last.get(q.revision)?.correct && (
+                  <T size={13} c={green}>
+                    ✓ Poprawione
+                  </T>
+                )}
+              </Tap>
+            );
+          }}
+        />
+      </View>
+    );
+  }
+  const exam = page === "Egzamin";
+  return (
+    <View style={s.flex}>
+      {exam && <Header title="Egzamin próbny" back={back} />}
+      <ScrollView
+        key={page}
+        contentContainerStyle={[s.pad, { paddingTop: 10 }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        {page === "Start" ? (
+          home()
+        ) : page === "Nauka" ? (
+          learn()
+        ) : page === "Baza" ? (
+          bankPage()
+        ) : exam ? (
+          <>
+            <View style={s.card}>
+              <T w={3} size={24}>
+                25 minut · 32 pytania
+              </T>
+              <T c={green} w={2}>
+                Próg zdania 68 / 74 pkt
+              </T>
+              <View style={s.line} />
+              <T w={2}>20 pytań podstawowych</T>
+              <T w={0}>
+                20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
+                obejrzysz raz.
+              </T>
+              <T w={2}>12 pytań specjalistycznych</T>
+              <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
+              <T c={muted} size={14}>
+                Po przejściu dalej nie można wrócić. Brak odpowiedzi to 0 pkt.
+              </T>
+            </View>
+            {!full && bankInfo}
+            <Btn
+              title="Rozpocznij egzamin"
+              icon="play"
+              onPress={() =>
+                quiz({ name: "Egzamin", list: draw(all), start: 0, exam: true })
+              }
+            />
+            {history}
+          </>
+        ) : (
+          <>
+            {heading("Powtórki")}
+            {tiles}
+            {history}
+          </>
+        )}
+      </ScrollView>
+      {!exam && (
+        <View
+          style={[
+            s.row,
+            {
+              gap: 0,
+              paddingVertical: 8,
+              backgroundColor: "white",
+              borderTopColor: soft,
+              borderTopWidth: 1,
+            },
+          ]}
+        >
+          {tabs.map(([p, n]) => (
+            <Tap
+              key={p}
+              style={[s.flex, s.center, { gap: 4 }]}
+              onPress={() => go(p)}
+            >
+              <View
+                style={[
+                  s.center,
+                  {
+                    width: 52,
+                    height: 31,
+                    borderRadius: 15,
+                    backgroundColor: p === page ? "#D8F5E7" : "transparent",
+                  },
+                ]}
+              >
+                <I n={n} size={20} c={p === page ? green : muted} />
+              </View>
+              <T
+                size={12}
+                c={p === page ? green : muted}
+                w={p === page ? 2 : 1}
+              >
+                {p}
+              </T>
+            </Tap>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
