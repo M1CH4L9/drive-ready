@@ -1,4 +1,10 @@
-import { Scene, MotionProvider, Reveal } from "./Motion";
+import {
+  Scene,
+  MotionProvider,
+  Reveal,
+  useReducedMotion,
+  useLeaving,
+} from "./Motion";
 import { TopicSign } from "./TopicSign";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { useColorScheme } from "react-native";
@@ -7,7 +13,7 @@ import * as SystemUI from "expo-system-ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
+  Modal,
   BackHandler,
   FlatList,
   ScrollView,
@@ -84,6 +90,65 @@ export default function App() {
     </Theme.Provider>
   );
 }
+function ExitPrompt({
+  open,
+  stay,
+  leave,
+}: {
+  open: boolean;
+  stay: () => void;
+  leave: () => void;
+}) {
+  const { s, muted, red, danger } = useTheme();
+  const reduced = useReducedMotion();
+  const leaving = useLeaving();
+  return (
+    <Modal
+      visible={open && !leaving}
+      transparent
+      animationType={reduced ? "none" : "fade"}
+      onRequestClose={stay}
+    >
+      <View
+        style={[
+          s.flex,
+          s.center,
+          { backgroundColor: "#030911A8", padding: 24 },
+        ]}
+      >
+        <View style={{ width: "100%", maxWidth: 400 }}>
+          <Reveal>
+            <View style={[s.card, { padding: 22, gap: 16 }]}>
+              <T size={22} w={3}>
+                Przerwać egzamin?
+              </T>
+              <T c={muted} w={0}>
+                Jeśli teraz wyjdziesz, ta próba nie zostanie zapisana. Czas
+                nadal płynie.
+              </T>
+              <Btn title="Wróć do pytań" onPress={stay} />
+              <Tap
+                onPress={leave}
+                style={[
+                  s.center,
+                  {
+                    borderRadius: 16,
+                    backgroundColor: danger,
+                    paddingVertical: 14,
+                  },
+                ]}
+              >
+                <T c={red} w={2}>
+                  Przerwij egzamin
+                </T>
+              </Tap>
+            </View>
+          </Reveal>
+        </View>
+      </View>
+    </Modal>
+  );
+}
 function scene(id: string, rank: number, child: React.ReactNode) {
   return (
     <Scene id={id} rank={rank}>
@@ -126,6 +191,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const [data, refresh] = useState(db.stats);
   const [session, quiz] = useState<Session | null>(null);
   const [result, results] = useState<Picked[] | null>(null);
+  const [confirmExit, askExit] = useState(false);
   const [query, search] = useState("");
   const [progress, busy] = useState("Przygotowuję materiały…");
   const [message, note] = useState("");
@@ -168,18 +234,15 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     db.toggle(id, data.saved.has(id));
     refresh(db.stats());
   }
+  function closeSession() {
+    askExit(false);
+    quiz(null);
+    refresh(db.stats());
+  }
   function back() {
     if (session) {
-      const close = () => {
-        quiz(null);
-        refresh(db.stats());
-      };
-      if (session.exam)
-        Alert.alert("Przerwać egzamin?", "Ta próba nie zostanie zapisana.", [
-          { text: "Wróć do pytań" },
-          { text: "Przerwij", onPress: close },
-        ]);
-      else close();
+      if (session.exam) askExit(true);
+      else closeSession();
     } else if (result) {
       results(null);
       refresh(db.stats());
@@ -300,16 +363,24 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       "quiz",
       session.review ? 4 : 2,
       <>
-        {session.exam && <Awake />}
+        {session.exam && (
+          <>
+            <Awake />
+            <ExitPrompt
+              open={confirmExit}
+              stay={() => askExit(false)}
+              leave={closeSession}
+            />
+          </>
+        )}
         <Quiz
           session={session}
           exit={back}
           bookmark={bookmark}
           saved={data.saved}
           finish={(a) => {
-            quiz(null);
+            closeSession();
             results(a);
-            refresh(db.stats());
           }}
         />
       </>,
