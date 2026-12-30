@@ -1,3 +1,4 @@
+import { TopicSign } from "./TopicSign";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { useColorScheme } from "react-native";
 import * as NavigationBar from "expo-navigation-bar";
@@ -44,38 +45,6 @@ const tabs: [Page, Icon][] = [
   ["Nauka", "book-open"],
   ["Powtórki", "repeat"],
   ["Baza", "database"],
-];
-const symbols: Icon[] = [
-  "alert-triangle",
-  "plus-square",
-  "alert-circle",
-  "map",
-  "disc",
-  "minus",
-  "slash",
-  "sun",
-  "user",
-  "file-text",
-  "users",
-  "tool",
-  "link",
-  "fast-forward",
-  "shuffle",
-  "pause-circle",
-  "log-in",
-  "git-merge",
-  "user-check",
-  "wind",
-  "bell",
-  "corner-up-right",
-  "clock",
-  "rotate-ccw",
-  "info",
-  "navigation",
-  "git-branch",
-  "settings",
-  "map-pin",
-  "shield",
 ];
 const date = (v: number | string) => new Date(v).toLocaleDateString("pl-PL");
 const resumeKey = () =>
@@ -171,9 +140,8 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const topics = useMemo(
     () =>
       bank.topics
-        .map((name, i) => ({
+        .map((name) => ({
           name,
-          icon: symbols[i] || "book",
           list: all.filter((q) => q.topic === name),
         }))
         .filter((t) => t.list.length),
@@ -632,24 +600,77 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           .filter((t) =>
             t.name.toLowerCase().includes(query.toLowerCase().trim()),
           )
-          .map((t) => (
-            <Tap
-              key={t.name}
-              style={[s.card, s.row, { padding: 14 }]}
-              onPress={() => start(t.name, t.list)}
-            >
-              <View style={[s.badge, { backgroundColor: tinted }]}>
-                <I n={t.icon} c={green} />
+          .map((t) => {
+            const answered = done(t.list);
+            const mistakes = t.list.filter(
+              (q) => data.last.get(q.revision)?.correct === 0,
+            );
+            const percent = answered
+              ? Math.round((1 - mistakes.length / answered) * 100)
+              : null;
+            return (
+              <View key={t.name} style={[s.card, { padding: 0, gap: 0 }]}>
+                <Tap
+                  onPress={() => start(t.name, t.list)}
+                  style={[s.row, { padding: 15 }]}
+                >
+                  <View
+                    style={[
+                      s.center,
+                      {
+                        width: 55,
+                        height: 55,
+                        borderRadius: 16,
+                        backgroundColor: dark ? "#232F3E" : "#F1F4F7",
+                      },
+                    ]}
+                  >
+                    <TopicSign name={t.name} />
+                  </View>
+                  <View style={[s.flex, { gap: 8 }]}>
+                    <View style={s.between}>
+                      <T w={2} style={s.flex} size={16}>
+                        {t.name}
+                      </T>
+                      <T c={muted} size={13}>
+                        {Math.floor((answered * 100) / t.list.length)}%
+                      </T>
+                    </View>
+                    <Bar progress={answered / t.list.length} />
+                    <T c={muted} size={12}>
+                      {answered} / {t.list.length}
+                      {percent !== null
+                        ? "  ·  " + percent + "% poprawnych"
+                        : ""}
+                    </T>
+                  </View>
+                </Tap>
+                {mistakes.length > 0 && (
+                  <Tap
+                    onPress={() => start(t.name, mistakes, 0, false)}
+                    style={[
+                      s.row,
+                      {
+                        gap: 6,
+                        alignSelf: "flex-start",
+                        marginLeft: 82,
+                        marginBottom: 14,
+                        backgroundColor: danger,
+                        borderRadius: 16,
+                        paddingVertical: 7,
+                        paddingHorizontal: 12,
+                      },
+                    ]}
+                  >
+                    <I n="rotate-ccw" size={14} c={red} />
+                    <T c={red} w={2} size={13}>
+                      Do poprawy · {mistakes.length}
+                    </T>
+                  </Tap>
+                )}
               </View>
-              <View style={[s.flex, { gap: 8 }]}>
-                <T w={2}>{t.name}</T>
-                <Bar progress={done(t.list) / t.list.length} />
-              </View>
-              <T size={13} c={muted}>
-                {done(t.list)}/{t.list.length}
-              </T>
-            </Tap>
-          ))}
+            );
+          })}
         {!!query && (
           <>
             <T w={2}>Pasujące pytania ({match.length})</T>
