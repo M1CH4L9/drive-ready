@@ -198,6 +198,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const [retry, again] = useState(0);
   const [fixedOnly, filter] = useState(false);
   const canUpdate = useRef(false);
+  const studyY = useRef(0);
   const current = lib || db.local;
   const bank = current.bank,
     full = current.full;
@@ -292,6 +293,10 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         busy("");
         canUpdate.current = true;
         if (l.full && db.url) void update(l, false, true);
+        else if (db.url && !db.get("offeredBank", false)) {
+          db.set("offeredBank", true);
+          show("Baza");
+        }
       })
       .catch(() => {
         busy("");
@@ -788,6 +793,23 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     return (
       <>
         {heading("Baza pytań")}
+        {!!db.url && !full && (
+          <View style={s.card}>
+            <T size={20} w={2}>
+              Przygotuj naukę offline
+            </T>
+            <T w={0}>
+              Pobierz wszystkie pytania wraz z filmami i zdjęciami (
+              {sizeText(bytes(bank.packs))}). Najlepiej przez Wi-Fi.
+            </T>
+            <Btn
+              title="Pobierz pełną bazę"
+              icon="download"
+              onPress={() => update(current)}
+            />
+            <Btn light title="Później" onPress={() => go("Start")} />
+          </View>
+        )}
         <View style={s.card}>
           <View style={s.row}>
             <I n={dark ? "moon" : "sun"} size={18} />
@@ -845,9 +867,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                 : "Skopiuj folder B z paczkami ZIP do folderu Pobrane na telefonie. Wybierz folder B poniżej."}
             </T>
           )}
-          {!!db.url && (
+          {!!db.url && full && (
             <Btn
-              title={full ? "Sprawdź aktualizacje" : "Pobierz pełną bazę"}
+              title="Sprawdź aktualizacje"
               icon="download"
               onPress={() => update(current)}
             />
@@ -1009,6 +1031,17 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       {exam && <Header title="Egzamin próbny" back={back} />}
       <Scene id={page} rank={tabs.findIndex(([p]) => p === page)}>
         <ScrollView
+          contentOffset={
+            page === "Nauka" ? { x: 0, y: studyY.current } : undefined
+          }
+          onScroll={
+            page === "Nauka"
+              ? (e) => {
+                  studyY.current = e.nativeEvent.contentOffset.y;
+                }
+              : undefined
+          }
+          scrollEventThrottle={32}
           contentContainerStyle={[s.pad, { paddingTop: 10 }]}
           keyboardShouldPersistTaps="handled"
         >
@@ -1031,7 +1064,8 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                 <T w={2}>20 pytań podstawowych</T>
                 <T w={0}>
                   20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
-                  obejrzysz raz.
+                  obejrzysz raz. Możesz skrócić czytanie przyciskiem na dole. Po
+                  20 s aplikacja sama przejdzie dalej.
                 </T>
                 <T w={2}>12 pytań specjalistycznych</T>
                 <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
