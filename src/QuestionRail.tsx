@@ -6,7 +6,7 @@ import { I, Tap, T } from "./ui";
 import { useTheme } from "./theme";
 
 const step = 54;
-export function QuestionRail({
+export const QuestionRail = React.memo(function QuestionRail({
   list,
   index,
   marks,
@@ -146,4 +146,4 @@ export function QuestionRail({
       />
     </View>
   );
-}
+});

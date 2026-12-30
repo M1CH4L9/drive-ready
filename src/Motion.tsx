@@ -62,7 +62,7 @@ export function Scene({ id, rank, children }: Frame) {
     }
     const anim = Animated.timing(progress, {
       toValue: 1,
-      duration: 255,
+      duration: 185,
       easing: ease,
       useNativeDriver: true,
     });
@@ -75,11 +75,11 @@ export function Scene({ id, rank, children }: Frame) {
   function layer(frame: Frame, old: boolean) {
     const translateX = progress.interpolate({
       inputRange: [0, 1],
-      outputRange: old ? [0, -24 * dir] : [38 * dir, 0],
+      outputRange: old ? [0, -14 * dir] : [22 * dir, 0],
     });
     const opacity = progress.interpolate({
-      inputRange: [0, 0.42, 1],
-      outputRange: old ? [1, 0.16, 0] : [0, 0.42, 1],
+      inputRange: [0, 0.7, 1],
+      outputRange: old ? [1, 0.08, 0] : [0, 0.7, 1],
     });
     return (
       <Animated.View

@@ -42,6 +42,20 @@ type Props = {
   bookmark: (id: number) => void;
   finish: (a: Picked[]) => void;
 };
+function StudyMovie({ q, fail }: { q: Question; fail: () => void }) {
+  const [started, start] = useState(false);
+  const { s, mint } = useTheme();
+  if (started) return <Movie study q={q} ended={() => {}} fail={fail} />;
+  return (
+    <Tap
+      label="Odtwórz film"
+      style={[s.flex, s.center]}
+      onPress={() => start(true)}
+    >
+      <I n="play-circle" size={54} c={mint} />
+    </Tap>
+  );
+}
 function Movie({
   q,
   study,
@@ -54,6 +68,7 @@ function Movie({
   fail: () => void;
 }) {
   const { s } = useTheme();
+  const [state, change] = useState<"playing" | "paused" | "ended">("playing");
   const player = useVideoPlayer(uri(q), (p) => {
     p.play();
   });
@@ -62,20 +77,71 @@ function Movie({
     if (leaving) player.pause();
   }, [leaving, player]);
   useEventListener(player, "playToEnd", () => {
-    if (!leaving) ended();
+    if (!leaving) {
+      if (study) change("ended");
+      else ended();
+    }
   });
   useEventListener(player, "statusChange", (e) => {
     if (!leaving && e.status === "error") fail();
   });
   return (
-    <VideoView
-      surfaceType="textureView"
-      style={s.flex}
-      nativeControls={study}
-      allowsFullscreen={study}
-      contentFit="contain"
-      player={player}
-    />
+    <View style={s.flex}>
+      <VideoView
+        surfaceType="textureView"
+        style={s.flex}
+        nativeControls={false}
+        fullscreenOptions={{ enable: false }}
+        contentFit="contain"
+        player={player}
+      />
+      {study && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            state === "playing"
+              ? "Wstrzymaj film"
+              : state === "ended"
+                ? "Powtórz film"
+                : "Wznów film"
+          }
+          style={[
+            s.center,
+            { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 },
+          ]}
+          onPress={() => {
+            if (state === "playing") {
+              player.pause();
+              change("paused");
+            } else {
+              if (state === "ended") player.replay();
+              else player.play();
+              change("playing");
+            }
+          }}
+        >
+          {state !== "playing" && (
+            <View
+              style={[
+                s.center,
+                {
+                  backgroundColor: "#06101B99",
+                  width: 62,
+                  height: 62,
+                  borderRadius: 31,
+                },
+              ]}
+            >
+              <I
+                n={state === "ended" ? "rotate-ccw" : "play"}
+                size={30}
+                c="white"
+              />
+            </View>
+          )}
+        </Pressable>
+      )}
+    </View>
   );
 }
 export function Explanation({ q }: { q: Question }) {
@@ -136,14 +202,17 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
   const sessionChoices = useRef(new Map<string, string>());
   const reduced = useReducedMotion();
   const leaving = useLeaving();
-  function jump(n: number) {
-    if (exam || n === i || n < 0 || n >= list.length) return;
-    const item = list[n];
-    choose(sessionChoices.current.get(item.revision) ?? "");
-    fail(false);
-    index(n);
-    if (session.resume) set("resume", { name, id: item.id });
-  }
+  const jump = React.useCallback(
+    (n: number) => {
+      if (exam || n === i || n < 0 || n >= list.length) return;
+      const item = list[n];
+      choose(sessionChoices.current.get(item.revision) ?? "");
+      fail(false);
+      index(n);
+      if (session.resume) set("resume", { name, id: item.id });
+    },
+    [exam, i, list, session.resume, name],
+  );
   const [zoom, setZoom] = useState(false);
   const [failed, fail] = useState(false);
   const [phase, stage] = useState<Phase>(
@@ -199,9 +268,18 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
   }, [i]);
   useEffect(() => {
     if (leaving || !exam) return;
-    const id = setInterval(() => tick(Date.now()), 200);
-    return () => clearInterval(id);
-  }, [exam, leaving]);
+    // Schedule only visible clock changes and deadlines.
+    const nextTick = (end: number) => 1 + (Math.max(0, end - now - 1) % 1000);
+    const delay = Math.min(
+      nextTick(started.current + examSeconds * 1000),
+      phase === "movie" ? 1000 : nextTick(deadline.current),
+    );
+    const id = setTimeout(
+      () => tick(Date.now()),
+      Math.max(1, now + delay - Date.now()),
+    );
+    return () => clearTimeout(id);
+  }, [exam, leaving, now, phase]);
   const total = Math.max(
     0,
     Math.ceil((started.current + examSeconds * 1000 - now) / 1000),
@@ -292,7 +370,11 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
             <View style={s.between}>
               <T size={14}>
                 {phase === "read"
-                  ? "Przeczytaj pytanie"
+                  ? movie
+                    ? "Film za"
+                    : q.file
+                      ? "Zdjęcie za"
+                      : "Czas na czytanie"
                   : phase === "movie"
                     ? "Obejrzyj film"
                     : "Wybierz odpowiedź"}
@@ -320,6 +402,8 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                   <I n={movie ? "play-circle" : "image"} size={34} c={mint} />
                   <T c="white">Pokaż {movie ? "film" : "zdjęcie"}</T>
                 </Tap>
+              ) : movie && !exam ? (
+                <StudyMovie q={q} fail={() => fail(true)} />
               ) : movie ? (
                 <Movie
                   key={q.file}
@@ -532,7 +616,17 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
         ) : failed ? (
           <Btn title="Wróć" onPress={exit} />
         ) : phase === "read" ? (
-          <Btn title="Start" onPress={readDone} icon="play" />
+          <Btn
+            title={
+              movie
+                ? "Odtwórz film"
+                : q.file
+                  ? "Pokaż zdjęcie"
+                  : "Przejdź do odpowiedzi"
+            }
+            onPress={readDone}
+            icon={movie ? "play" : q.file ? "image" : "arrow-right"}
+          />
         ) : (
           <Btn
             title={
