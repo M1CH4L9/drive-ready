@@ -16,5 +16,7 @@ try {
     if ($LASTEXITCODE) {throw 'Gradle'}
 } finally {Pop-Location}
 New-Item -ItemType Directory -Force dist | Out-Null
-Copy-Item -LiteralPath 'android/app/build/outputs/apk/release/app-release.apk' -Destination 'dist/Drive-Ready-0.1.0-test.apk'
-Get-FileHash -LiteralPath 'dist/Drive-Ready-0.1.0-test.apk'
+$version = (Get-Content -Raw -LiteralPath 'package.json' | ConvertFrom-Json).version
+$apk = "dist/Drive-Ready-$version-test.apk"
+Copy-Item -LiteralPath 'android/app/build/outputs/apk/release/app-release.apk' -Destination $apk
+Get-FileHash -LiteralPath $apk
