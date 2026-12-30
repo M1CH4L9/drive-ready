@@ -5,7 +5,8 @@
     "slug": "drive-ready",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "splash": {"backgroundColor":"#101A27","image":"./assets/icon.png","resizeMode":"contain","imageWidth":92},
     "newArchEnabled": false,
     "android": {
       "package": "pl.driveready.app",

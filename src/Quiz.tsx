@@ -1,3 +1,4 @@
+import { useTheme } from "./theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
   View,
@@ -22,21 +23,7 @@ import {
 } from "./model";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { stats, remember, saveExam, uri, set } from "./data";
-import {
-  s,
-  T,
-  ink,
-  muted,
-  red,
-  green,
-  mint,
-  I,
-  Bar,
-  Btn,
-  Tap,
-  Header,
-  soft,
-} from "./ui";
+import { T, I, Bar, Btn, Tap, Header } from "./ui";
 
 export type Session = {
   list: Question[];
@@ -64,6 +51,7 @@ function Movie({
   ended: () => void;
   fail: () => void;
 }) {
+  const { s } = useTheme();
   const player = useVideoPlayer(uri(q), (p) => {
     p.play();
   });
@@ -82,10 +70,9 @@ function Movie({
   );
 }
 export function Explanation({ q }: { q: Question }) {
+  const { s, info, soft, muted } = useTheme();
   return (
-    <View
-      style={[s.card, { backgroundColor: "#F0F6FF", borderColor: "#DFE9F7" }]}
-    >
+    <View style={[s.card, { backgroundColor: info, borderColor: soft }]}>
       <View style={s.row}>
         <I n="info" size={18} />
         <T w={2}>
@@ -105,6 +92,21 @@ export function Explanation({ q }: { q: Question }) {
 }
 type Phase = "read" | "movie" | "answer";
 export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
+  const {
+    s,
+    ink,
+    muted,
+    soft,
+    green,
+    red,
+    surface,
+    selected,
+    tinted,
+    danger,
+    media,
+    mint,
+    dark,
+  } = useTheme();
   const { exam, list, review, name } = session;
   const [i, index] = useState(session.start);
   const q = list[i],
@@ -207,10 +209,10 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
               onPress={() => bookmark(q.id)}
               style={[
                 s.badge,
-                { backgroundColor: saved.has(q.id) ? mint : "white" },
+                { backgroundColor: saved.has(q.id) ? tinted : surface },
               ]}
             >
-              <I n="bookmark" />
+              <I n="bookmark" c={saved.has(q.id) ? green : ink} />
             </Tap>
           )
         }
@@ -268,7 +270,7 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
           <View
             style={{
               aspectRatio: 16 / 9,
-              backgroundColor: ink,
+              backgroundColor: media,
               borderRadius: 17,
               overflow: "hidden",
             }}
@@ -360,12 +362,12 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                     borderColor: color,
                     borderRadius: 16,
                     backgroundColor: correct
-                      ? "#E2F8EC"
+                      ? tinted
                       : bad
-                        ? "#FCE6E6"
+                        ? danger
                         : chosen
-                          ? "#DFEBFA"
-                          : "white",
+                          ? selected
+                          : surface,
                     padding: 12,
                     opacity: phase === "answer" ? 1 : 0.45,
                   },
@@ -384,7 +386,10 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                       },
                     ]}
                   >
-                    <T w={2} c={chosen || correct ? "white" : ink}>
+                    <T
+                      w={2}
+                      c={chosen || correct ? (dark ? "#102D41" : "white") : ink}
+                    >
                       {v}
                     </T>
                   </View>
@@ -427,7 +432,7 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
       <View
         style={{
           padding: 14,
-          backgroundColor: "white",
+          backgroundColor: surface,
           borderTopColor: soft,
           borderTopWidth: 1,
         }}
@@ -549,12 +554,13 @@ export function Results({
   back: () => void;
   review: (i: number) => void;
 }) {
+  const { s, mint, muted, red, green, panel } = useTheme();
   const result = score(list);
   return (
     <View style={s.flex}>
       <Header back={back} title="Wynik egzaminu" />
       <ScrollView contentContainerStyle={s.pad}>
-        <View style={[s.card, { backgroundColor: ink }]}>
+        <View style={[s.card, { backgroundColor: panel }]}>
           <T size={18} c={passed(result) ? mint : "#FFD495"} w={2}>
             {passed(result) ? "Egzamin zdany!" : "Jeszcze trochę praktyki"}
           </T>

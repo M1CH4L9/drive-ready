@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   StyleProp,
   ViewStyle,
   TextStyle,
@@ -11,13 +10,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import Svg, { Rect, Path, Circle, G } from "react-native-svg";
 
-export const ink = "#102D41",
-  muted = "#566C7C",
-  soft = "#E6ECEE",
-  bg = "#F6F8F9",
-  green = "#08745D",
-  mint = "#A4F0C9",
-  red = "#B03335";
+import { useTheme } from "./theme";
 export const fonts = [
   "Inter_400Regular",
   "Inter_600SemiBold",
@@ -25,22 +18,15 @@ export const fonts = [
   "Inter_800ExtraBold",
 ];
 export type Icon = React.ComponentProps<typeof Feather>["name"];
-export function I({
-  n,
-  size = 21,
-  c = ink,
-}: {
-  n: Icon;
-  size?: number;
-  c?: string;
-}) {
-  return <Feather name={n} size={size} color={c} />;
+export function I({ n, size = 21, c }: { n: Icon; size?: number; c?: string }) {
+  const { ink } = useTheme();
+  return <Feather name={n} size={size} color={c ?? ink} />;
 }
 export function T({
   children,
   size = 15,
   w = 1,
-  c = ink,
+  c,
   style,
   lines,
 }: {
@@ -51,6 +37,7 @@ export function T({
   style?: StyleProp<TextStyle>;
   lines?: number;
 }) {
+  const { ink } = useTheme();
   return (
     <Text
       numberOfLines={lines}
@@ -58,7 +45,7 @@ export function T({
         {
           fontSize: size,
           fontFamily: fonts[w],
-          color: c,
+          color: c ?? ink,
           lineHeight: Math.round(1.34 * size),
           letterSpacing: size > 20 ? -0.7 : -0.18,
         },
@@ -69,42 +56,6 @@ export function T({
     </Text>
   );
 }
-export const s = StyleSheet.create({
-  flex: { flex: 1 },
-  page: { flex: 1, backgroundColor: bg },
-  pad: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  between: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  card: {
-    padding: 17,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: soft,
-    backgroundColor: "white",
-    gap: 10,
-  },
-  center: { alignItems: "center", justifyContent: "center" },
-  tag: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 9,
-  },
-  badge: {
-    height: 44,
-    width: 44,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tiny: { fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase" },
-  line: { height: 1, backgroundColor: soft },
-});
 export function Tap({
   onPress,
   children,
@@ -147,6 +98,7 @@ export function Btn({
   light?: boolean;
   disabled?: boolean;
 }) {
+  const { s, accent, onAccent, ink, tinted } = useTheme();
   return (
     <Tap
       disabled={disabled}
@@ -155,17 +107,17 @@ export function Btn({
         s.row,
         s.center,
         {
-          backgroundColor: light ? "#E2EFEC" : ink,
+          backgroundColor: light ? tinted : accent,
           paddingVertical: 15,
           borderRadius: 16,
           paddingHorizontal: 14,
         },
       ]}
     >
-      <T size={16} w={2} c={light ? ink : "white"}>
+      <T size={16} w={2} c={light ? ink : onAccent}>
         {title}
       </T>
-      {icon && <I n={icon} c={light ? ink : mint} size={19} />}
+      {icon && <I n={icon} c={light ? ink : onAccent} size={19} />}
     </Tap>
   );
 }
@@ -178,6 +130,7 @@ export function Header({
   back: () => void;
   right?: React.ReactNode;
 }) {
+  const { s, surface, soft } = useTheme();
   return (
     <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12 }]}>
       <Tap
@@ -188,7 +141,7 @@ export function Header({
             width: 42,
             height: 42,
             borderRadius: 15,
-            backgroundColor: "white",
+            backgroundColor: surface,
             borderWidth: 1,
             borderColor: soft,
           },
@@ -206,17 +159,12 @@ export function Header({
     </View>
   );
 }
-export function Bar({
-  progress,
-  color = green,
-}: {
-  progress: number;
-  color?: string;
-}) {
+export function Bar({ progress, color }: { progress: number; color?: string }) {
+  const { green, track } = useTheme();
   return (
     <View
       style={{
-        backgroundColor: "#DFE8E9",
+        backgroundColor: track,
         height: 6,
         borderRadius: 4,
         overflow: "hidden",
@@ -224,7 +172,7 @@ export function Bar({
     >
       <View
         style={{
-          backgroundColor: color,
+          backgroundColor: color ?? green,
           width: (100 * Math.min(progress, 1) + "%") as any,
           height: 6,
           borderRadius: 4,
@@ -234,9 +182,10 @@ export function Bar({
   );
 }
 export function Logo() {
+  const { mint } = useTheme();
   return (
     <Svg width={38} height={38} viewBox="0 0 1024 1024">
-      <Rect width="1024" height="1024" rx="300" fill={ink} />
+      <Rect width="1024" height="1024" rx="300" fill="#16394C" />
       <Path
         fill={mint}
         d="M288 272H505A240 240 0 0 1 505 752H425L465 624H505A112 112 0 0 0 505 400H248Z"
@@ -246,6 +195,8 @@ export function Logo() {
   );
 }
 export function Landscape() {
+  const { dark } = useTheme();
+  const ink = "#102D41";
   return (
     <View
       pointerEvents="none"
@@ -258,25 +209,52 @@ export function Landscape() {
       }}
     >
       <Svg width="100%" height="100%" viewBox="0 0 350 190">
-        <Circle cx="288" cy="50" r="26" fill="#FFCD69" />
+        {dark ? (
+          <G>
+            <Circle cx="288" cy="50" r="23" fill="#FFEBB9" />
+            <Circle cx="298" cy="42" r="21" fill="#193345" />
+            {[
+              [200, 57],
+              [243, 24],
+              [260, 58],
+              [215, 9],
+              [192, 31],
+              [328, 15],
+              [329, 45],
+            ].map(([x, y]) => (
+              <Circle key={x} cx={x} cy={y} r={1.4} fill="#C5E8FF" />
+            ))}
+          </G>
+        ) : (
+          <Circle cx="288" cy="50" r="26" fill="#FFCD69" />
+        )}
         <Path
           d="M201 40q4-7 11-6q10-19 26 0q8 0 11 6M299 27q6-10 14-7q13-19 25 0q9 0 11 7"
           fill="#fff"
-          opacity=".8"
+          opacity={dark ? 0.08 : 0.8}
         />
         <Path
-          fill="#9BCBC7"
+          fill={dark ? "#355775" : "#9BCBC7"}
           d="M156 144L245 74L268 87L319 56L350 70V190H156Z"
         />
-        <Path fill="#689F99" d="M200 135L286 80L311 97L350 67V190H200Z" />
-        <Path fill="#358875" d="M92 190Q233 86 350 110V190Z" />
-        <Path fill="#91CE94" d="M0 190Q196 123 350 121V190Z" />
         <Path
-          fill="#F9F4DB"
+          fill={dark ? "#24455B" : "#689F99"}
+          d="M200 135L286 80L311 97L350 67V190H200Z"
+        />
+        <Path
+          fill={dark ? "#225354" : "#358875"}
+          d="M92 190Q233 86 350 110V190Z"
+        />
+        <Path
+          fill={dark ? "#317263" : "#91CE94"}
+          d="M0 190Q196 123 350 121V190Z"
+        />
+        <Path
+          fill={dark ? "#779FA2" : "#F9F4DB"}
           d="M259 110Q340 116 262 132Q228 147 386 184V190H146Q158 152 249 127Q321 116 259 110"
         />
         <Path
-          fill="#405769"
+          fill={dark ? "#24364C" : "#405769"}
           d="M260 110Q338 116 259 131Q215 149 363 190H158Q176 150 251 128Q322 116 260 110"
         />
         <Path
@@ -301,8 +279,14 @@ export function Landscape() {
             transform={"translate(" + x + "," + y + ") scale(" + a + ")"}
           >
             <Rect x="-1.7" y="-16" width="3.4" height="17" fill="#235C53" />
-            <Path fill="#145A52" d="M0-51L-10-27H-6L-14-10H14L6-27H10Z" />
-            <Path fill="#217360" d="M0-51L-10-27H-6L-14-10H0Z" />
+            <Path
+              fill={dark ? "#0D393B" : "#145A52"}
+              d="M0-51L-10-27H-6L-14-10H14L6-27H10Z"
+            />
+            <Path
+              fill={dark ? "#194B4A" : "#217360"}
+              d="M0-51L-10-27H-6L-14-10H0Z"
+            />
           </G>
         ))}
         <G transform="translate(255 142) rotate(-7)">
@@ -316,8 +300,21 @@ export function Landscape() {
           />
           <Path fill={ink} d="M4 10L9 2Q24 0 39 2L44 10Z" />
           <Path d="M13 3H27L22 9H8Z" fill="#699598" />
-          <Rect y="14" width="12" height="5" rx="2" fill="#AD2E28" />
-          <Rect x="36" y="14" width="12" height="5" rx="2" fill="#AD2E28" />
+          <Rect
+            y="14"
+            width="12"
+            height="5"
+            rx="2"
+            fill={dark ? "#FFDB88" : "#AD2E28"}
+          />
+          <Rect
+            x="36"
+            y="14"
+            width="12"
+            height="5"
+            rx="2"
+            fill={dark ? "#FFDB88" : "#AD2E28"}
+          />
           <Rect x="17" y="19" width="14" height="5" rx="1" fill="#FFF2CC" />
         </G>
       </Svg>

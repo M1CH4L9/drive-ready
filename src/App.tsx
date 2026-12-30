@@ -1,3 +1,7 @@
+import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
+import { useColorScheme } from "react-native";
+import * as NavigationBar from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -30,25 +34,7 @@ import {
   sizeText,
 } from "./model";
 import { Quiz, Results, Session } from "./Quiz";
-import {
-  I,
-  Icon,
-  Btn,
-  Logo,
-  Landscape,
-  Tap,
-  T,
-  Bar,
-  s,
-  ink,
-  muted,
-  soft,
-  green,
-  mint,
-  red,
-  bg,
-  Header,
-} from "./ui";
+import { I, Icon, Btn, Logo, Landscape, Tap, T, Bar, Header } from "./ui";
 import * as db from "./data";
 
 type Page =
@@ -100,16 +86,55 @@ function Awake() {
   return null;
 }
 export default function App() {
+  const system = useColorScheme();
+  const [mode, changeMode] = useState<Scheme>(() =>
+    db.get<Scheme>("theme", "dark"),
+  );
+  const theme =
+    themes[mode === "system" ? (system === "dark" ? "dark" : "light") : mode];
+  function select(next: Scheme) {
+    changeMode(next);
+    db.set("theme", next);
+  }
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(theme.bg);
+    void NavigationBar.setButtonStyleAsync(theme.dark ? "light" : "dark");
+  }, [theme]);
+
   return (
-    <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <SafeAreaView style={s.page}>
-        <Main />
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <Theme.Provider value={theme}>
+      <SafeAreaProvider>
+        <StatusBar style={theme.dark ? "light" : "dark"} />
+        <SafeAreaView style={theme.s.page}>
+          <Main mode={mode} select={select} />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </Theme.Provider>
   );
 }
-function Main() {
+function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
+  const {
+    s,
+    ink,
+    muted,
+    soft,
+    green,
+    mint,
+    red,
+    dark,
+    blue,
+    info,
+    tinted,
+    amber,
+    danger,
+    accent,
+    onAccent,
+    panel,
+    warm,
+    mutedFill,
+    sky,
+    surface,
+  } = useTheme();
   const [fonts, error] = useFonts({
     Inter_400Regular,
     Inter_600SemiBold,
@@ -364,15 +389,8 @@ function Main() {
   }
   const tiles = (
     <View style={s.row}>
-      {tile("Błędy", "x-circle", red, "#FFE9E6", "Błędy", wrong.length)}
-      {tile(
-        "Zapisane",
-        "bookmark",
-        "#315BAB",
-        "#E6EEFF",
-        "Zapisane",
-        saved.length,
-      )}
+      {tile("Błędy", "x-circle", red, danger, "Błędy", wrong.length)}
+      {tile("Zapisane", "bookmark", blue, info, "Zapisane", saved.length)}
     </View>
   );
   const heading = (t: string) => (
@@ -403,7 +421,7 @@ function Main() {
       style={[
         s.row,
         {
-          backgroundColor: full ? "#E5F5EF" : "#FFF2D7",
+          backgroundColor: full ? tinted : warm,
           borderRadius: 15,
           padding: 13,
         },
@@ -413,7 +431,7 @@ function Main() {
       <I
         n={full ? "check-circle" : "download"}
         size={19}
-        c={full ? green : "#965415"}
+        c={full ? green : amber}
       />
       <View style={s.flex}>
         <T size={14} w={2}>
@@ -427,7 +445,7 @@ function Main() {
           </T>
         )}
         {!full && (
-          <T size={13} c="#78562D">
+          <T size={13} c={amber}>
             {db.url ? "Pobierz" : "Zaimportuj"} komplet ·{" "}
             {bank.questions.length} pytań
           </T>
@@ -480,19 +498,34 @@ function Main() {
               Drive Ready
             </T>
           </View>
-          <View
-            style={[s.tag, { backgroundColor: "#DFE9ED", alignSelf: "center" }]}
-          >
-            <T size={13} w={2}>
-              Kat. B
-            </T>
+          <View style={[s.row, { gap: 8 }]}>
+            <Tap
+              label={dark ? "Włącz jasny motyw" : "Włącz ciemny motyw"}
+              style={[
+                s.badge,
+                { backgroundColor: surface, borderWidth: 1, borderColor: soft },
+              ]}
+              onPress={() => select(dark ? "light" : "dark")}
+            >
+              <I n={dark ? "sun" : "moon"} size={19} />
+            </Tap>
+            <View
+              style={[
+                s.tag,
+                { backgroundColor: mutedFill, alignSelf: "center" },
+              ]}
+            >
+              <T size={13} w={2}>
+                Kat. B
+              </T>
+            </View>
           </View>
         </View>
         <Tap
           style={{
             borderRadius: 25,
             overflow: "hidden",
-            backgroundColor: "#D6F1F1",
+            backgroundColor: sky,
             padding: 20,
             minHeight: 198,
             justifyContent: "space-between",
@@ -518,17 +551,17 @@ function Main() {
               s.row,
               {
                 alignSelf: "flex-start",
-                backgroundColor: ink,
+                backgroundColor: accent,
                 borderRadius: 15,
                 paddingVertical: 13,
                 paddingHorizontal: 17,
               },
             ]}
           >
-            <T w={2} c="white">
+            <T w={2} c={onAccent}>
               {pending ? "Kontynuuj" : "Ucz się"}
             </T>
-            <I n="arrow-right" size={18} c={mint} />
+            <I n="arrow-right" size={18} c={onAccent} />
           </View>
         </Tap>
         <View style={[s.card, { gap: 12 }]}>
@@ -556,7 +589,7 @@ function Main() {
         <Tap
           style={[
             s.row,
-            { padding: 17, backgroundColor: ink, borderRadius: 21 },
+            { padding: 17, backgroundColor: panel, borderRadius: 21 },
           ]}
           onPress={() => go("Egzamin")}
         >
@@ -605,7 +638,7 @@ function Main() {
               style={[s.card, s.row, { padding: 14 }]}
               onPress={() => start(t.name, t.list)}
             >
-              <View style={[s.badge, { backgroundColor: "#E0F4EB" }]}>
+              <View style={[s.badge, { backgroundColor: tinted }]}>
                 <I n={t.icon} c={green} />
               </View>
               <View style={[s.flex, { gap: 8 }]}>
@@ -647,7 +680,34 @@ function Main() {
         {heading("Baza pytań")}
         <View style={s.card}>
           <View style={s.row}>
-            <View style={[s.badge, { backgroundColor: "#E0F4EB" }]}>
+            <I n={dark ? "moon" : "sun"} size={18} />
+            <T w={2}>Motyw aplikacji</T>
+          </View>
+          <View style={[s.row, { gap: 6 }]}>
+            {(Object.keys(modeNames) as Scheme[]).map((m) => (
+              <Tap
+                key={m}
+                onPress={() => select(m)}
+                style={[
+                  s.center,
+                  s.flex,
+                  {
+                    borderRadius: 12,
+                    paddingVertical: 11,
+                    backgroundColor: mode === m ? accent : mutedFill,
+                  },
+                ]}
+              >
+                <T c={mode === m ? onAccent : ink} size={14} w={2}>
+                  {modeNames[m]}
+                </T>
+              </Tap>
+            ))}
+          </View>
+        </View>
+        <View style={s.card}>
+          <View style={s.row}>
+            <View style={[s.badge, { backgroundColor: tinted }]}>
               <I n="database" c={green} />
             </View>
             <View style={s.flex}>
@@ -890,7 +950,7 @@ function Main() {
             {
               gap: 0,
               paddingVertical: 8,
-              backgroundColor: "white",
+              backgroundColor: surface,
               borderTopColor: soft,
               borderTopWidth: 1,
             },
@@ -909,7 +969,7 @@ function Main() {
                     width: 52,
                     height: 31,
                     borderRadius: 15,
-                    backgroundColor: p === page ? "#D8F5E7" : "transparent",
+                    backgroundColor: p === page ? tinted : "transparent",
                   },
                 ]}
               >
