@@ -1,3 +1,4 @@
+import { QuestionRail } from "./QuestionRail";
 import { useTheme } from "./theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -114,10 +115,27 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
   const [choice, choose] = useState("");
   const [picker, showPicker] = useState(false);
   const [phrase, setPhrase] = useState("");
-  const seen = React.useMemo(
-    () => (picker ? stats().last : new Map()),
-    [picker],
-  );
+  const [marks, setMarks] = useState<Map<string, boolean>>(() => {
+    if (exam) return new Map();
+    if (review)
+      return new Map(
+        review.map(({ q, choice }) => [q.revision, choice === q.key]),
+      );
+    return new Map(
+      Array.from(stats().last, ([revision, a]) => [revision, !!a.correct]),
+    );
+  });
+  const sessionChoices = useRef(new Map<string, string>());
+  const direction = useRef(1);
+  function jump(n: number) {
+    if (exam || n === i || n < 0 || n >= list.length) return;
+    const item = list[n];
+    direction.current = n > i ? 1 : -1;
+    choose(sessionChoices.current.get(item.revision) ?? "");
+    fail(false);
+    index(n);
+    if (session.resume) set("resume", { name, id: item.id });
+  }
   const [zoom, setZoom] = useState(false);
   const [failed, fail] = useState(false);
   const [phase, stage] = useState<Phase>(
@@ -157,8 +175,11 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
       exit();
       return;
     }
+    if (!exam) {
+      jump(i + 1);
+      return;
+    }
     const next = list[i + 1];
-    if (session.resume) set("resume", { name, id: next.id });
     choose("");
     index(i + 1);
     fail(false);
@@ -194,7 +215,12 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
         Date.now() >= started.current + examSeconds * 1000)
     )
       return;
-    if (!exam) remember(q, v);
+    if (!exam) {
+      if (sessionChoices.current.has(q.revision)) return;
+      remember(q, v);
+      sessionChoices.current.set(q.revision, v);
+      setMarks((old) => new Map(old).set(q.revision, v === q.key));
+    }
     choose(v);
   }
   return (
@@ -217,11 +243,7 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
           )
         }
       />
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={[s.pad, { gap: 12 }]}
-        key={q.revision}
-      >
+      <View style={{ paddingHorizontal: 20, paddingBottom: exam ? 10 : 4 }}>
         <View style={s.between}>
           {exam ? (
             <T size={13} c={muted}>
@@ -251,7 +273,16 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
             </T>
           )}
         </View>
-        <Bar progress={(i + 1) / list.length} />
+      </View>
+      {!exam && (
+        <QuestionRail list={list} index={i} marks={marks} jump={jump} />
+      )}
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={[s.pad, { gap: 12 }]}
+        key={q.revision}
+      >
+        {exam && <Bar progress={(i + 1) / list.length} />}
         {exam && (
           <View style={s.between}>
             <T size={14}>
@@ -437,7 +468,55 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
           borderTopWidth: 1,
         }}
       >
-        {failed ? (
+        {!exam ? (
+          <View style={s.row}>
+            <Tap
+              label="Poprzednie pytanie"
+              disabled={!i}
+              onPress={() => jump(i - 1)}
+              style={[
+                s.center,
+                {
+                  backgroundColor: soft,
+                  width: 54,
+                  height: 52,
+                  borderRadius: 16,
+                },
+              ]}
+            >
+              <I n="arrow-left" />
+            </Tap>
+            {!review && choice !== "" && (
+              <Tap
+                label="Spróbuj ponownie"
+                onPress={() => {
+                  sessionChoices.current.delete(q.revision);
+                  choose("");
+                }}
+                style={[
+                  s.center,
+                  {
+                    backgroundColor: soft,
+                    width: 50,
+                    height: 52,
+                    borderRadius: 16,
+                  },
+                ]}
+              >
+                <I n="rotate-ccw" />
+              </Tap>
+            )}
+            <View style={s.flex}>
+              <Btn
+                title={
+                  last ? "Zakończ" : choice || review ? "Następne" : "Dalej"
+                }
+                icon={last ? "check" : "arrow-right"}
+                onPress={() => go()}
+              />
+            </View>
+          </View>
+        ) : failed ? (
           <Btn title="Wróć" onPress={exit} />
         ) : phase === "read" ? (
           <Btn title="Start" onPress={readDone} icon="play" />
@@ -493,18 +572,12 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                 )}
               keyExtractor={(row) => row.item.revision}
               renderItem={({ item: { item, n } }) => {
-                const a = seen.get(item.revision);
+                const a = marks.get(item.revision);
                 return (
                   <Tap
                     style={[s.card, n === i && { borderColor: green }]}
                     onPress={() => {
-                      if (i !== n) {
-                        choose("");
-                        index(n);
-                        fail(false);
-                        if (session.resume)
-                          set("resume", { name, id: item.id });
-                      }
+                      jump(n);
                       showPicker(false);
                     }}
                   >
@@ -512,11 +585,11 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                       <T size={13} c={muted}>
                         {n + 1}. · #{item.id}
                       </T>
-                      {a && (
+                      {a !== undefined && (
                         <I
                           size={17}
-                          n={a.correct ? "check-circle" : "x-circle"}
-                          c={a.correct ? green : red}
+                          n={a ? "check-circle" : "x-circle"}
+                          c={a ? green : red}
                         />
                       )}
                     </View>
