@@ -110,7 +110,8 @@ export function Scene({ id, rank, children }: Frame) {
 export function Reveal({
   children,
   pop = false,
-}: React.PropsWithChildren<{ pop?: boolean }>) {
+  fill,
+}: React.PropsWithChildren<{ pop?: boolean; fill?: string }>) {
   const reduced = useReducedMotion();
   const [v] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
@@ -134,13 +135,23 @@ export function Reveal({
   return (
     <Animated.View
       style={{
-        gap: 10,
+        ...(fill
+          ? {
+              ...StyleSheet.absoluteFillObject,
+              backgroundColor: fill,
+              borderRadius: 14,
+            }
+          : { gap: 10 }),
         opacity: v.interpolate({
           inputRange: [0, 1],
           outputRange: [0, 1],
           extrapolate: "clamp",
         }),
-        transform: pop ? [{ scale: travel }] : [{ translateY: travel }],
+        transform: fill
+          ? []
+          : pop
+            ? [{ scale: travel }]
+            : [{ translateY: travel }],
       }}
     >
       {children}

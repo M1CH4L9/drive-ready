@@ -401,19 +401,16 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
                       borderWidth: 1.6,
                       borderColor: color,
                       borderRadius: 16,
-                      backgroundColor: correct
-                        ? tinted
-                        : bad
-                          ? danger
-                          : chosen
-                            ? selected
-                            : surface,
+                      backgroundColor: surface,
                       padding: 12,
                       opacity: phase === "answer" ? 1 : 0.45,
                     },
                     !q.options.length && [s.flex, s.center],
                   ]}
                 >
+                  {(correct || chosen) && (
+                    <Reveal fill={correct ? tinted : bad ? danger : selected} />
+                  )}
                   {!!q.options.length && (
                     <View
                       style={[
@@ -501,24 +498,26 @@ export function Quiz({ session, exit, saved, bookmark, finish }: Props) {
               <I n="arrow-left" />
             </Tap>
             {!review && choice !== "" && (
-              <Tap
-                label="Spróbuj ponownie"
-                onPress={() => {
-                  sessionChoices.current.delete(q.revision);
-                  choose("");
-                }}
-                style={[
-                  s.center,
-                  {
-                    backgroundColor: soft,
-                    width: 50,
-                    height: 52,
-                    borderRadius: 16,
-                  },
-                ]}
-              >
-                <I n="rotate-ccw" />
-              </Tap>
+              <Reveal pop>
+                <Tap
+                  label="Spróbuj ponownie"
+                  onPress={() => {
+                    sessionChoices.current.delete(q.revision);
+                    choose("");
+                  }}
+                  style={[
+                    s.center,
+                    {
+                      backgroundColor: soft,
+                      width: 50,
+                      height: 52,
+                      borderRadius: 16,
+                    },
+                  ]}
+                >
+                  <I n="rotate-ccw" />
+                </Tap>
+              </Reveal>
             )}
             <View style={s.flex}>
               <Btn

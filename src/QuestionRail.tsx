@@ -1,5 +1,5 @@
 import { useReducedMotion, Reveal } from "./Motion";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Question } from "./model";
 import { I, Tap, T } from "./ui";
@@ -32,25 +32,32 @@ export function QuestionRail({
     danger,
     mutedFill,
   } = useTheme();
+  const [width, measure] = useState(0);
+  const last = useRef(index);
+  const initial = useRef(Math.max(0, index - 3));
   useEffect(() => {
-    ref.current?.scrollToIndex({
-      index,
-      animated: !reduced,
-      viewPosition: 0.5,
+    if (!width) return;
+    // Before layout, scrollToIndex assumes a zero-width viewport and clips item one.
+    const delta = Math.abs(index - last.current);
+    ref.current?.scrollToOffset({
+      offset: Math.max(0, 16 + (index + 0.5) * step - width / 2),
+      animated: !reduced && delta > 0 && delta * step < width * 2,
     });
-  }, [index, reduced]);
+    last.current = index;
+  }, [index, reduced, width]);
   return (
     <View style={{ marginBottom: 10 }}>
       <FlatList
         horizontal
         ref={ref}
+        onLayout={({ nativeEvent }) => measure(nativeEvent.layout.width)}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16 }}
         data={list}
         initialNumToRender={12}
         windowSize={4}
         keyExtractor={(q) => q.revision}
-        initialScrollIndex={Math.max(0, index - 2)}
+        initialScrollIndex={initial.current}
         getItemLayout={(_, n) => ({ length: step, offset: step * n, index: n })}
         renderItem={({ item, index: n }) => {
           const current = n === index,
