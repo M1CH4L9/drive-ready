@@ -1,4 +1,6 @@
 import React from "react";
+import { useReducedMotion } from "./Motion";
+import { Animated, Easing } from "react-native";
 import {
   View,
   Text,
@@ -56,33 +58,61 @@ export function T({
     </Text>
   );
 }
+const Press = Animated.createAnimatedComponent(Pressable);
 export function Tap({
   onPress,
   children,
   style,
   label,
   disabled = false,
+  dim = true,
 }: {
   onPress: () => void;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   label?: string;
   disabled?: boolean;
+  dim?: boolean;
 }) {
+  const reduced = useReducedMotion();
+  const [scale] = React.useState(() => new Animated.Value(1));
+  function press(down: boolean) {
+    if (reduced) return;
+    if (down)
+      Animated.timing(scale, {
+        toValue: 0.965,
+        duration: 85,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start();
+    else
+      Animated.spring(scale, {
+        toValue: 1,
+        damping: 18,
+        stiffness: 360,
+        mass: 0.6,
+        useNativeDriver: true,
+      }).start();
+  }
+  React.useEffect(() => {
+    if (disabled || reduced) scale.setValue(1);
+  }, [disabled, reduced, scale]);
   return (
-    <Pressable
+    <Press
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         style,
-        pressed && { opacity: 0.68 },
-        disabled && { opacity: 0.48 },
+        { transform: [{ scale }] },
+        disabled && dim && { opacity: 0.48 },
       ]}
     >
       {children}
-    </Pressable>
+    </Press>
   );
 }
 export function Btn({

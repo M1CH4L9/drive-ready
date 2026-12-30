@@ -1,3 +1,4 @@
+import { useReducedMotion, Reveal } from "./Motion";
 import React, { useEffect, useRef } from "react";
 import { FlatList, View } from "react-native";
 import { Question } from "./model";
@@ -16,6 +17,7 @@ export function QuestionRail({
   marks: Map<string, boolean>;
   jump: (i: number) => void;
 }) {
+  const reduced = useReducedMotion();
   const ref = useRef<FlatList<Question>>(null);
   const {
     s,
@@ -31,8 +33,12 @@ export function QuestionRail({
     mutedFill,
   } = useTheme();
   useEffect(() => {
-    ref.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
-  }, [index]);
+    ref.current?.scrollToIndex({
+      index,
+      animated: !reduced,
+      viewPosition: 0.5,
+    });
+  }, [index, reduced]);
   return (
     <View style={{ marginBottom: 10 }}>
       <FlatList
@@ -109,7 +115,9 @@ export function QuestionRail({
                       },
                     ]}
                   >
-                    <I size={11} n={mark ? "check" : "x"} c={surface} />
+                    <Reveal key={label} pop>
+                      <I size={11} n={mark ? "check" : "x"} c={surface} />
+                    </Reveal>
                   </View>
                 )}
               </Tap>

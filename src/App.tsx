@@ -1,3 +1,4 @@
+import { Scene, MotionProvider, Reveal } from "./Motion";
 import { TopicSign } from "./TopicSign";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { useColorScheme } from "react-native";
@@ -75,10 +76,19 @@ export default function App() {
       <SafeAreaProvider>
         <StatusBar style={theme.dark ? "light" : "dark"} />
         <SafeAreaView style={theme.s.page}>
-          <Main mode={mode} select={select} />
+          <MotionProvider>
+            <Main mode={mode} select={select} />
+          </MotionProvider>
         </SafeAreaView>
       </SafeAreaProvider>
     </Theme.Provider>
+  );
+}
+function scene(id: string, rank: number, child: React.ReactNode) {
+  return (
+    <Scene id={id} rank={rank}>
+      {child}
+    </Scene>
   );
 }
 function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
@@ -257,7 +267,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       );
   }
   if ((!fonts && !error) || !lib || progress)
-    return (
+    return scene(
+      "boot",
+      -1,
       <View style={[s.flex, s.center, { gap: 16, padding: 24 }]}>
         <Logo />
         {fonts && (
@@ -281,10 +293,12 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             )}
           </>
         )}
-      </View>
+      </View>,
     );
   if (session)
-    return (
+    return scene(
+      "quiz",
+      session.review ? 4 : 2,
       <>
         {session.exam && <Awake />}
         <Quiz
@@ -298,10 +312,12 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             refresh(db.stats());
           }}
         />
-      </>
+      </>,
     );
   if (result)
-    return (
+    return scene(
+      "result",
+      3,
       <Results
         list={result}
         back={back}
@@ -313,7 +329,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             name: "Omówienie",
           })
         }
-      />
+      />,
     );
   function tile(
     title: string,
@@ -475,7 +491,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
               ]}
               onPress={() => select(dark ? "light" : "dark")}
             >
-              <I n={dark ? "sun" : "moon"} size={19} />
+              <Reveal pop key={mode}>
+                <I n={dark ? "sun" : "moon"} size={19} />
+              </Reveal>
             </Tap>
             <View
               style={[
@@ -829,7 +847,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   if (page === "Błędy" || page === "Zapisane") {
     const errors = page === "Błędy",
       list = errors ? (fixedOnly ? open : wrong) : saved;
-    return (
+    return scene(
+      page,
+      1,
       <View style={s.flex}>
         <Header back={back} title={page + " · " + list.length} />
         <FlatList
@@ -907,63 +927,71 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             );
           }}
         />
-      </View>
+      </View>,
     );
   }
   const exam = page === "Egzamin";
-  return (
+  return scene(
+    exam ? page : "tabs",
+    exam ? 1 : 0,
     <View style={s.flex}>
       {exam && <Header title="Egzamin próbny" back={back} />}
-      <ScrollView
-        key={page}
-        contentContainerStyle={[s.pad, { paddingTop: 10 }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {page === "Start" ? (
-          home()
-        ) : page === "Nauka" ? (
-          learn()
-        ) : page === "Baza" ? (
-          bankPage()
-        ) : exam ? (
-          <>
-            <View style={s.card}>
-              <T w={3} size={24}>
-                25 minut · 32 pytania
-              </T>
-              <T c={green} w={2}>
-                Próg zdania 68 / 74 pkt
-              </T>
-              <View style={s.line} />
-              <T w={2}>20 pytań podstawowych</T>
-              <T w={0}>
-                20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
-                obejrzysz raz.
-              </T>
-              <T w={2}>12 pytań specjalistycznych</T>
-              <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
-              <T c={muted} size={14}>
-                Po przejściu dalej nie można wrócić. Brak odpowiedzi to 0 pkt.
-              </T>
-            </View>
-            {!full && bankInfo}
-            <Btn
-              title="Rozpocznij egzamin"
-              icon="play"
-              onPress={() =>
-                quiz({ name: "Egzamin", list: draw(all), start: 0, exam: true })
-              }
-            />
-            {history}
-          </>
-        ) : (
-          <>
-            {heading("Powtórki")}
-            {tiles}
-            {history}
-          </>
-        )}
-      </ScrollView>
+      <Scene id={page} rank={tabs.findIndex(([p]) => p === page)}>
+        <ScrollView
+          contentContainerStyle={[s.pad, { paddingTop: 10 }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {page === "Start" ? (
+            home()
+          ) : page === "Nauka" ? (
+            learn()
+          ) : page === "Baza" ? (
+            bankPage()
+          ) : exam ? (
+            <>
+              <View style={s.card}>
+                <T w={3} size={24}>
+                  25 minut · 32 pytania
+                </T>
+                <T c={green} w={2}>
+                  Próg zdania 68 / 74 pkt
+                </T>
+                <View style={s.line} />
+                <T w={2}>20 pytań podstawowych</T>
+                <T w={0}>
+                  20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
+                  obejrzysz raz.
+                </T>
+                <T w={2}>12 pytań specjalistycznych</T>
+                <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
+                <T c={muted} size={14}>
+                  Po przejściu dalej nie można wrócić. Brak odpowiedzi to 0 pkt.
+                </T>
+              </View>
+              {!full && bankInfo}
+              <Btn
+                title="Rozpocznij egzamin"
+                icon="play"
+                onPress={() =>
+                  quiz({
+                    name: "Egzamin",
+                    list: draw(all),
+                    start: 0,
+                    exam: true,
+                  })
+                }
+              />
+              {history}
+            </>
+          ) : (
+            <>
+              {heading("Powtórki")}
+              {tiles}
+              {history}
+            </>
+          )}
+        </ScrollView>
+      </Scene>
       {!exam && (
         <View
           style={[
@@ -994,7 +1022,13 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                   },
                 ]}
               >
-                <I n={n} size={20} c={p === page ? green : muted} />
+                {p === page ? (
+                  <Reveal pop>
+                    <I n={n} size={20} c={green} />
+                  </Reveal>
+                ) : (
+                  <I n={n} size={20} c={muted} />
+                )}
               </View>
               <T
                 size={12}
@@ -1007,6 +1041,6 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           ))}
         </View>
       )}
-    </View>
+    </View>,
   );
 }
