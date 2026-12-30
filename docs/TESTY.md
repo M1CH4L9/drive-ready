@@ -1,5 +1,14 @@
 # Etap 1 · Testy Drive Ready
 
+## 0.1.2 na emulatorze Androida 14
+
+- SHA-256 APK `f7655accac4731077acc05193132640f28a69fa95b03a6dca234eafe5b4500c9`. Instalacja na poprzedniej wersji, kontrola typów i 7 testów zakończone powodzeniem.
+- Pytanie 99 w nauce czeka na dotknięcie. Sprawdzono pauzę, wznowienie i powtórkę. Powrót z działu Holowanie zachował pozycję listy.
+- W egzaminie sprawdzono automatyczny start filmu po czytaniu i aktywację odpowiedzi na stopklatce. [WORD Ciechanów](https://www.wordciechanow.pl/egzamin/egzamin-teoretyczny) opisuje jednokrotną projekcję i stopklatkę. Blokada w trakcie projekcji jest interpretacją tego opisu. [§ 19 rozporządzenia](https://eli.gov.pl/api/acts/DU/2023/2659/text.html) określa czasy i rozkład punktów.
+- W pytaniu 10724 porównano ostatnią klatkę W11-korytarz-005.wmv z MP4. Mała cyfra na dachu jest widoczna w obu wersjach 1024 × 576.
+- Dla każdej grupy punktowej pomnożono liczbę losowanych pytań przez udział pytań z filmem w grupie. Suma daje średnio 1,61 filmu dla startera i 11,78 dla pełnej bazy 072026.
+- Nie sprawdzono pobierania z publicznego wydania ani płynności na fizycznym telefonie.
+
 ## 0.1.1 na emulatorze Androida 14
 
 - Kompilacja Androida z numerem 2, testowy APK o sumie SHA-256 `eb6f6b3a1a83c4cc59756adf714002957814a3928e6108ac833539614d719ff8`. Certyfikat jest zgodny z 0.1.0.

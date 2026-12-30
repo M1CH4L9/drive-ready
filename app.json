@@ -3,14 +3,14 @@
     "name": "Drive Ready",
     "icon": "./assets/icon.png",
     "slug": "drive-ready",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {"backgroundColor":"#101A27","image":"./assets/icon.png","resizeMode":"contain"},
     "newArchEnabled": false,
     "android": {
       "package": "pl.driveready.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",

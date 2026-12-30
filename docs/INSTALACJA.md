@@ -4,26 +4,26 @@ Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offl
 
 ## Jak uruchomić wersję testową
 
-**Aktualizacja z 0.1.0**. Zainstaluj lokalny APK 0.1.1 na poprzedniej wersji. Jeśli masz już pełną bazę, pomiń import. Odinstalowanie aplikacji usuwa dane.
+**Aktualizacja z 0.1.0 lub 0.1.1**. Zainstaluj lokalny APK 0.1.2 na poprzedniej wersji. Jeśli masz już pełną bazę, pomiń import. Odinstalowanie aplikacji usuwa dane.
 
 **Pierwsza instalacja**. Poniższe pliki powstają po [kompilacji](#jak-odtworzyć-kompilację). Nie ma ich w publicznym repozytorium.
 
-1. Skopiuj `dist/Drive-Ready-0.1.1-test.apk` na telefon z Androidem i otwórz plik. Jeśli Android poprosi o zgodę na instalację z tego źródła, zezwól dla używanego menedżera plików. Po instalacji możesz wyłączyć to uprawnienie.
+1. Skopiuj `dist/Drive-Ready-0.1.2-test.apk` na telefon z Androidem i otwórz plik. Jeśli Android poprosi o zgodę na instalację z tego źródła, zezwól dla używanego menedżera plików. Po instalacji możesz wyłączyć to uprawnienie.
 2. Możesz zacząć od razu. Wbudowany zestaw ma 378 pytań i wystarcza do uruchomienia egzaminu próbnego.
 3. Aby ćwiczyć wszystkie 2135 pytań, skopiuj cały folder `dist/B` do katalogu Pobrane na telefonie. Nie rozpakowuj 64 plików ZIP. Na czas kopiowania i importu przygotuj około 8,5 GB wolnego miejsca.
 4. W Drive Ready wybierz **Baza → Wybierz folder B**. Wskaż podfolder B w Pobranych i potwierdź dostęp. Trzymaj aplikację na ekranie. Po przerwaniu importu wybierz ten sam folder, żeby dokończyć brakujące paczki.
 5. Kiedy zobaczysz **2135 / 2135**, możesz usunąć skopiowany folder B z Pobranych na telefonie. Wewnętrzna kopia pozostanie w aplikacji. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa również lokalne postępy.
 
-Obie wersje mają podpis testowy. Instalacja aktualizacji podpisanej tym samym kluczem zachowuje dane. Przejście na inny podpis przed publicznym wydaniem może wymagać osobnej migracji. Przed etapem 3 trzeba zapewnić przeniesienie postępów, jeśli klucz się zmieni.
+Wersje testowe mają podpis testowy. Instalacja aktualizacji podpisanej tym samym kluczem zachowuje dane. Przejście na inny podpis przed publicznym wydaniem może wymagać osobnej migracji. Przed etapem 3 trzeba zapewnić przeniesienie postępów, jeśli klucz się zmieni.
 
 ## Codzienna nauka
 
-- **Nauka** zawiera działy i wyszukiwarkę. Użyj strzałek lub przewijanej listy numerów. Zielony znacznik oznacza dobrą odpowiedź, czerwony pomyłkę. Przycisk ze strzałką w kółku pozwala spróbować ponownie. Dotknij „Pytanie … z …”, aby przejść do dowolnego pytania z listy. Zdjęcie można otworzyć na pełnym ekranie. Filmy można odtwarzać ponownie.
+- **Nauka** zawiera działy i wyszukiwarkę. Użyj strzałek lub przewijanej listy numerów. Zielony znacznik oznacza dobrą odpowiedź, czerwony pomyłkę. Przycisk ze strzałką w kółku pozwala spróbować ponownie. Dotknij „Pytanie … z …”, aby przejść do dowolnego pytania z listy. Zdjęcie można otworzyć na pełnym ekranie. Dotknięcie filmu uruchamia odtwarzanie, zatrzymuje je lub wznawia. Po zakończeniu dotknij filmu, żeby zobaczyć go jeszcze raz.
 - **Egzamin próbny** losuje 32 pytania. Po zakończeniu dotknij odpowiedzi w podsumowaniu, żeby zobaczyć szczegóły. W powtórkach znajdziesz historię ostatnich 20 prób.
 - **Błędy** zachowują poprzednią pomyłkę także po poprawieniu odpowiedzi. Filtr „Tylko do poprawy” pokazuje pytania, które ostatnio rozwiązano błędnie.
 - **Zapisane** to niezależna lista. Użyj ikony zakładki w nagłówku pytania.
 - **Motyw** zmienisz na ekranie Start ikoną słońca lub księżyca. W zakładce Baza możesz też wybrać ustawienie systemowe.
-- **Baza** pokazuje, ile materiałów jest na urządzeniu. Wersja testowa 0.1.1 ma wyłączone pobieranie z GitHuba. Po publikacji materiałów docelowa aplikacja pozwoli wybrać **Baza → Pobierz pełną bazę** bez kopiowania folderu.
+- **Baza** pokazuje, ile materiałów jest na urządzeniu. Wersja testowa 0.1.2 ma wyłączone pobieranie z GitHuba. Po publikacji materiałów docelowa aplikacja pozwoli wybrać **Baza → Pobierz pełną bazę** bez kopiowania folderu.
 
 [Zrzuty ekranu](screens) · [Raport testów i ograniczenia](TESTY.md) · [Oficjalny katalog i zasady punktacji](https://www.gov.pl/web/infrastruktura/prawo-jazdy)
 

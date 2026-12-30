@@ -8,12 +8,12 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 ## Android preview
 
-Version **0.1.1** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
+Version **0.1.2** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
 
 ## What you can do
 
 - **Study by topic.** Choose from 30 topics, from warning signs to first aid. See how many questions you have tried and how often your latest answers were correct.
-- **Move at your pace.** Use the arrows, jump to a number or search by question text. Checkmarks and crosses show which questions to revisit. Zoom in on photos and replay videos in study mode.
+- **Move at your pace.** Use the arrows, jump to a number or search by question text. Checkmarks and crosses show which questions to revisit. Zoom in on photos and tap to play, pause and replay videos in study mode.
 - **Take a mock exam.** Answer 32 questions in 25 minutes. Aim for 68 out of 74 points and review each answer after finishing.
 - **Review mistakes.** Practise just the questions you missed in one topic, check your previous answer or save a question for later.
 - **Choose a theme.** Use dark mode, switch to light or follow Android. Transitions respect the system setting for reduced motion.
