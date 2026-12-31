@@ -161,7 +161,7 @@ function Explanation({ q, onExpand }: { q: Question; onExpand: () => void }) {
     ? "Podstawa prawna"
     : note.source.includes("Wytyczne")
       ? "Wytyczne"
-      : /^(Pacjent\.gov\.pl|St John Ambulance|Ministerstwo|Państwowa|FDA|PKP)/.test(
+      : /^(Pacjent\.gov\.pl|St John Ambulance|Ministerstwo|Państwowa|FDA|PKP|NHTSA|Michelin|Bosch|The Highway Code)/.test(
             note.source,
           )
         ? "Źródło"
@@ -668,8 +668,9 @@ export function Quiz({
                     answerText(q.key)
                   : marked === q.key
                     ? "Dobra odpowiedź!"
-                    : "Twoja odpowiedź: " +
-                      answerText(marked) +
+                    : (marked
+                        ? "Twoja odpowiedź: " + answerText(marked)
+                        : "Brak odpowiedzi") +
                       "  ·  Poprawna: " +
                       answerText(q.key)}
               </T>

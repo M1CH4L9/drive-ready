@@ -6358,23 +6358,23 @@
     "date": "2026-12-31"
   },
   "5fea45f0269c4d1854c6c86d6b7c79b1f4e235e6debadb7cd9f90cba5bf15c28": {
-    "body": "Przy tej samej przyczepności i skuteczności hamowania droga hamowania rośnie z kwadratem prędkości. Podwojenie prędkości daje około cztery razy dłuższe hamowanie. Do zatrzymania dolicz jeszcze drogę reakcji.",
-    "source": "Fizyka ruchu – energia kinetyczna",
+    "body": "Przy takim samym opóźnieniu droga hamowania rośnie z kwadratem prędkości. Gdy zwiększasz prędkość z 40 do 80 km/h, na samo hamowanie potrzebujesz około cztery razy więcej miejsca. Do całkowitej drogi zatrzymania dolicz jeszcze drogę reakcji.",
+    "source": "Fizyka ruchu – droga hamowania przy stałym opóźnieniu, s = v² / (2a), gdzie a jest wartością opóźnienia",
     "date": "2026-12-31"
   },
   "0b63123a1060938f62436c536375452fcdbb33b27c8b069a482933463ad75e69": {
-    "body": "Przy tej samej przyczepności i skuteczności hamowania droga hamowania rośnie z kwadratem prędkości. Podwojenie prędkości daje około cztery razy dłuższe hamowanie. Do zatrzymania dolicz jeszcze drogę reakcji.",
-    "source": "Fizyka ruchu – energia kinetyczna",
+    "body": "Przy takim samym opóźnieniu droga hamowania rośnie z kwadratem prędkości. Gdy zwiększasz prędkość z 40 do 80 km/h, na samo hamowanie potrzebujesz około cztery razy więcej miejsca. Do całkowitej drogi zatrzymania dolicz jeszcze drogę reakcji.",
+    "source": "Fizyka ruchu – droga hamowania przy stałym opóźnieniu, s = v² / (2a), gdzie a jest wartością opóźnienia",
     "date": "2026-12-31"
   },
   "2640d7ad0c6609a173bbb71b5cc4f57ca96dc49dfb430774999c24fdc9d88548": {
-    "body": "Przy tej samej przyczepności i skuteczności hamowania droga hamowania rośnie z kwadratem prędkości. Podwojenie prędkości daje około cztery razy dłuższe hamowanie. Do zatrzymania dolicz jeszcze drogę reakcji.",
-    "source": "Fizyka ruchu – energia kinetyczna",
+    "body": "Przy takim samym opóźnieniu droga hamowania rośnie z kwadratem prędkości. Gdy zwiększasz prędkość z 40 do 80 km/h, na samo hamowanie potrzebujesz około cztery razy więcej miejsca. Do całkowitej drogi zatrzymania dolicz jeszcze drogę reakcji.",
+    "source": "Fizyka ruchu – droga hamowania przy stałym opóźnieniu, s = v² / (2a), gdzie a jest wartością opóźnienia",
     "date": "2026-12-31"
   },
   "8e3178cbb18b6624d277419126c927d323fecdab0bd1b50da477ef3aa7621505": {
-    "body": "Przy tej samej przyczepności i skuteczności hamowania droga hamowania rośnie z kwadratem prędkości. Podwojenie prędkości daje około cztery razy dłuższe hamowanie. Do zatrzymania dolicz jeszcze drogę reakcji.",
-    "source": "Fizyka ruchu – energia kinetyczna",
+    "body": "Przy takim samym opóźnieniu droga hamowania rośnie z kwadratem prędkości. Gdy zwiększasz prędkość z 40 do 80 km/h, na samo hamowanie potrzebujesz około cztery razy więcej miejsca. Do całkowitej drogi zatrzymania dolicz jeszcze drogę reakcji.",
+    "source": "Fizyka ruchu – droga hamowania przy stałym opóźnieniu, s = v² / (2a), gdzie a jest wartością opóźnienia",
     "date": "2026-12-31"
   },
   "52408209777638ab829e5a56510fb4be2565e825d2a971f0d7bc15291b842572": {
@@ -6838,12 +6838,12 @@
     "date": "2026-12-31"
   },
   "d61a34e851ec9fa17fe3285c4788e3ea552c1f7a4c4bbf2371c7c98b4fa53451": {
-    "body": "Podziel prędkość w km/h przez 3,6. Przy 100 km/h w ciągu sekundy auto pokona około 28 m, a przy 120 km/h około 33 m. Tyle dodatkowo przejedzie przy sekundzie opóźnienia reakcji.",
+    "body": "Przez dodatkową sekundę przed rozpoczęciem hamowania samochód jedzie z dotychczasową prędkością. Przy 100 km/h to około 28 m, a przy 120 km/h około 33 m. Obie wartości otrzymasz, dzieląc prędkość w km/h przez 3,6.",
     "source": "Fizyka ruchu – droga reakcji",
     "date": "2026-12-31"
   },
   "f94f3e2e8d75f985e9b0ad6eb863b3f7adb5fe807d57da985a3fa42c95a6c84f": {
-    "body": "Podziel prędkość w km/h przez 3,6. Przy 100 km/h w ciągu sekundy auto pokona około 28 m, a przy 120 km/h około 33 m. Tyle dodatkowo przejedzie przy sekundzie opóźnienia reakcji.",
+    "body": "W godzinę, czyli 3600 sekund, pokonujesz 100 000 metrów. Po podzieleniu odległości przez czas otrzymasz 27,78 m/s. W zaokrągleniu to 28 metrów w każdej sekundzie jazdy.",
     "source": "Fizyka ruchu – droga reakcji",
     "date": "2026-12-31"
   },
@@ -8124,7 +8124,7 @@
   },
   "addef9d9dc2206889efb6b521ad00d97e2ac773def767317f2269f414a4a3ee5": {
     "body": "Układ ABS reguluje ciśnienie w hamulcach, by koła nie pozostawały zablokowane. Toczące się koła pozwalają nadal kierować pojazdem podczas silnego hamowania.",
-    "source": "Technika jazdy – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "f62b663a0be79f662af6fe21f35c0cd8fa6e39281e686ba634c9aee4869f575e": {
@@ -8870,7 +8870,7 @@
   },
   "e619d56a2e25fb84e6d07f2e36b568c23526f61b17ef10c778a6c505f21b0cf6": {
     "body": "Poduszka amortyzuje uderzenie ciała o wnętrze auta. Współpracuje z pasem, który utrzymuje pasażera we właściwej pozycji podczas jej otwierania.",
-    "source": "Bezpieczeństwo bierne – poduszki powietrzne",
+    "source": "NHTSA – Air Bags, współdziałanie poduszek z pasami",
     "date": "2026-12-31"
   },
   "80f2d943fa06cf52ef34bfb916fd988c43bfcee5bf52d74208f0679873b45abe": {
@@ -9608,7 +9608,7 @@
   },
   "c894f0e43fd47c4602604528918d91c1d8b7eb0c09e57e8ea3701c0ee14b36f2": {
     "body": "Ciśnienie sprawdzaj na zimnych oponach, najlepiej przed jazdą. Rozgrzane powietrze daje wyższy odczyt. Porównaj go z zaleceniem producenta dla obciążenia auta.",
-    "source": "Obsługa pojazdu – opony",
+    "source": "NHTSA – TireWise, ciśnienie, bieżnik i geometria kół",
     "date": "2026-12-31"
   },
   "57fa62f7e43bd4f44cb871b7fd768164cb901f9c7ac858be2105b1b0ca713efb": {
@@ -9628,17 +9628,17 @@
   },
   "e124c44ec8566769d1dbe8596843a3dd8e4affab75a9f17ccafd2ebb47d092d0": {
     "body": "ESP porównuje zamierzony kierunek jazdy z ruchem auta i w razie potrzeby przyhamowuje wybrane koła. Pomaga ustabilizować samochód na łuku, ale nie pokona granic przyczepności.",
-    "source": "Układy bezpieczeństwa – ESP",
+    "source": "Bosch Mobility – elektroniczny układ stabilizacji toru jazdy ESP",
     "date": "2026-12-31"
   },
   "7e3333ff150c7a5442a35aba3caacca987a2a012733d50e075bac108037c9de8": {
     "body": "ESP porównuje zamierzony kierunek jazdy z ruchem auta i w razie potrzeby przyhamowuje wybrane koła. Pomaga ustabilizować samochód na łuku, ale nie pokona granic przyczepności.",
-    "source": "Układy bezpieczeństwa – ESP",
+    "source": "Bosch Mobility – elektroniczny układ stabilizacji toru jazdy ESP",
     "date": "2026-12-31"
   },
   "e6d184c443ab6caf64c3f955bd3a1a0482c29978d7a0494b3f195b6914d5beba": {
     "body": "ESP porównuje zamierzony kierunek jazdy z ruchem auta i w razie potrzeby przyhamowuje wybrane koła. Pomaga ustabilizować samochód na łuku, ale nie pokona granic przyczepności.",
-    "source": "Układy bezpieczeństwa – ESP",
+    "source": "Bosch Mobility – elektroniczny układ stabilizacji toru jazdy ESP",
     "date": "2026-12-31"
   },
   "156f9c12af6bcd1e6bdd6520f4b21f81ee49d61bb686dfff6287a453f98ee0af": {
@@ -9762,68 +9762,68 @@
     "date": "2026-12-31"
   },
   "710fb4937e760f07d0961ea3b0624a30bf7d72d9ed79128dc3734249eaf2f4b2": {
-    "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "body": "Zbyt lekki nacisk na pedał oznacza mniejszą siłę hamowania. Auto wolniej traci prędkość, więc przed zatrzymaniem pokona większą odległość.",
+    "source": "Fizyka ruchu – siła hamowania i opóźnienie",
     "date": "2026-12-31"
   },
   "c91c157869d30d74640517e6949a418d6a2c637de9232bd8f80c4ce242bff175": {
     "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "source": "The Highway Code, reguła 120 – technika awaryjnego hamowania z ABS",
     "date": "2026-12-31"
   },
   "6dcbd528df1f78a9ae99253a615aca43199d8e28787ec13414f5b6ed594ea717": {
     "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "source": "The Highway Code, reguła 120 – technika awaryjnego hamowania z ABS",
     "date": "2026-12-31"
   },
   "117a447d1b3741325e5c036cbe3163eb7f811e454da905d8a763cfe8c133981b": {
     "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "source": "The Highway Code, reguła 120 – technika awaryjnego hamowania z ABS",
     "date": "2026-12-31"
   },
   "49c0e1406e214a76df5b71a0296bcb8b0503e26c5ddd1678022a6454f5ccf2cf": {
     "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "source": "The Highway Code, reguła 120 – technika awaryjnego hamowania z ABS",
     "date": "2026-12-31"
   },
   "5057e77005dfb54c6f7c69ff87645bdc61012c87892c821be561615ce075f04b": {
     "body": "W aucie ze sprawnym ABS podczas awaryjnego hamowania szybko i mocno wciśnij hamulec. Mimo pulsowania pedału utrzymuj nacisk. To układ reguluje ciśnienie, a zbyt słabe hamowanie wydłuży drogę zatrzymania.",
-    "source": "Technika jazdy – hamowanie awaryjne z ABS",
+    "source": "The Highway Code, reguła 120 – technika awaryjnego hamowania z ABS",
     "date": "2026-12-31"
   },
   "6445ae95f32ef8c7d9be65b7306329ab5fc3b04dc3eb191982a4fb9c29cea05a": {
     "body": "Bez ABS zbyt duży nacisk na hamulec może zablokować koła. Ślizgające się przednie koła słabo reagują na skręt kierownicy i auto może pojechać prosto.",
-    "source": "Technika jazdy – hamowanie bez ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "870e9514458848af713b65dae95353ff07ce18697a9d3756d13b448d5b29a265": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "fc9d461a7b6e95041874d2e86840bf702c32a03ac7d71a7f9816dcb3dafbfaff": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "25ac2e99901aa9c00290468784aa6287f9e64fa087a95a6d706a44c6d001df1e": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "a6d6234e6055ae3003ee9f08f9cc319208694a417bf94245b78277b2d5837142": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "eaf75fd867672c436db81b0578ef79aa77398c25e99da74dd3588cac91d2c139": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "3dffffae3d29d25a5e655488aee8ce697a4541cf67bb95168f3832a3302af858": {
     "body": "ABS współpracuje z hamulcami i ogranicza blokowanie kół. Dzięki temu łatwiej zachować sterowność i ominąć przeszkodę podczas hamowania. Nie gwarantuje wyprowadzenia auta z każdego poślizgu.",
-    "source": "Układy bezpieczeństwa – ABS",
+    "source": "Bosch Mobility – działanie układu przeciwblokującego ABS",
     "date": "2026-12-31"
   },
   "e43ce5e6e9ea8f8f7654186ec7c4c071ed3e599397fbd067f6e01266c7684f2e": {
@@ -10152,18 +10152,18 @@
     "date": "2026-12-31"
   },
   "71ffbc3f79d13fbae755bc9dd2b940bdac2d7c6cf7d6ed8beb8c6949a2586a3e": {
-    "body": "Zła zbieżność przyspiesza zużycie bieżnika, a płytkie rowki gorzej odprowadzają wodę i wydłużają hamowanie na mokrym. Wybrzuszenie boku może oznaczać uszkodzenie konstrukcji opony i wymaga jej wymiany.",
-    "source": "Obsługa pojazdu – opony",
+    "body": "Płytkie rowki bieżnika gorzej odprowadzają wodę. Na mokrej jezdni łatwiej wtedy o utratę kontaktu opony z nawierzchnią. Mniejsza przyczepność oznacza dłuższą drogę hamowania.",
+    "source": "NHTSA – TireWise, ciśnienie, bieżnik i geometria kół",
     "date": "2026-12-31"
   },
   "5386c8ec693c771f32e5b63d3743565cb6bf1637d7414ac47f9df13399d42571": {
-    "body": "Zła zbieżność przyspiesza zużycie bieżnika, a płytkie rowki gorzej odprowadzają wodę i wydłużają hamowanie na mokrym. Wybrzuszenie boku może oznaczać uszkodzenie konstrukcji opony i wymaga jej wymiany.",
-    "source": "Obsługa pojazdu – opony",
+    "body": "Przy złej zbieżności koła są ustawione pod niewłaściwym kątem względem siebie. Podczas jazdy bieżnik jest dodatkowo ścierany na boki, przez co opony zużywają się szybciej i nierównomiernie.",
+    "source": "NHTSA – TireWise, ciśnienie, bieżnik i geometria kół",
     "date": "2026-12-31"
   },
   "ee3348f831211fda7211193103096980c39b3adda6758c64c89b3d2cc0928199": {
-    "body": "Zła zbieżność przyspiesza zużycie bieżnika, a płytkie rowki gorzej odprowadzają wodę i wydłużają hamowanie na mokrym. Wybrzuszenie boku może oznaczać uszkodzenie konstrukcji opony i wymaga jej wymiany.",
-    "source": "Obsługa pojazdu – opony",
+    "body": "Wybrzuszenie na boku opony może świadczyć o przerwaniu włókien jej konstrukcji. Grozi to nagłą utratą ciśnienia. Taką oponę trzeba wymienić. Przy gwoździu w bieżniku możliwość naprawy ocenia fachowiec.",
+    "source": "Michelin – uszkodzenia ściany bocznej opony, wybrzuszenia",
     "date": "2026-12-31"
   },
   "3ff9a704bb0947fcae606fd1d86bab507198289df1aee7682fcdcb265ecbb2ce": {
