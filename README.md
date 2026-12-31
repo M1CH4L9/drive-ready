@@ -6,9 +6,13 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 [Instrukcja po polsku](docs/INSTALACJA.md) · [Test results and known limitations](docs/TESTY.md)
 
-## Android preview
+## Download for Android
 
-Version **0.3.1** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
+**[Download Drive Ready APK](https://github.com/M1CH4L9/drive-ready/releases/latest/download/Drive-Ready.apk)** · [Release notes](https://github.com/M1CH4L9/drive-ready/releases/latest)
+
+Android 7.0 or later · Polish interface · 103 MB installer
+
+If you used a 0.3.x test build, save a progress backup before switching. The public edition installs alongside the test app. [Migration guide in Polish](docs/INSTALACJA.md#przejście-z-testowej-wersji-03x).
 
 ## What you can do
 
@@ -34,11 +38,11 @@ Version **0.3.1** is a local test build. The public repository contains the app 
 
 ## Offline data
 
-The test APK (103 MB) contains the text and explanations for all 2,135 category B questions in catalogue 072026. You can practise 378 immediately. Once the media release is live, tap **Pobierz pełną bazę** to download the 64 media packs (3.89 GB) in the background. Completed packs survive interruptions. A fresh install is limited to the starter set until publication. If you already imported this catalogue, install the update over the previous version to keep your progress and media.
+Version 1.0.0 includes 378 questions ready to practise immediately. Tap **Pobierz pełną bazę** to download the photos and videos for all 2,135 questions in the launch catalogue. The 64 packs total 3.89 GB. You can practise during the download, pause and resume. Once complete, the entire bank works offline. Later checks download only packs with missing or changed files.
 
 Related questions can share the same reasoning. The explanations have not had an independent instructor or medical review. See [coverage, sources and caveats](docs/WYJASNIENIA.md) in Polish.
 
-Question source and scoring information come from the [Polish Ministry of Infrastructure](https://www.gov.pl/web/infrastruktura/prawo-jazdy). Topic icons are original illustrations based on [Polish traffic signs](https://eli.gov.pl/api/acts/DU/2019/2310/text.pdf#page=41). Drive Ready is an independent study aid.
+Question source and scoring information come from the [Polish Ministry of Infrastructure](https://www.gov.pl/web/infrastruktura/prawo-jazdy). The ministry's question bank is reused under its [reuse terms](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego) ([CC BY 3.0 PL](https://creativecommons.org/licenses/by/3.0/pl/)). The app selects Polish category B items, converts the data and media to JSON, MP4 and JPEG, and adds topic labels and explanations. Topic icons are original illustrations based on [Polish traffic signs](https://eli.gov.pl/api/acts/DU/2019/2310/text.pdf#page=41). Drive Ready is an independent study aid.
 
 ## Build from source
 

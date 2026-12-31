@@ -1,19 +1,24 @@
 # Drive Ready na Androidzie
 
-Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline od pierwszego uruchomienia. Wersja 0.3.1 zawiera [autorskie wyjaśnienia i zastrzeżenia do pytań](WYJASNIENIA.md).
+**[Pobierz instalator Android](https://github.com/M1CH4L9/drive-ready/releases/latest/download/Drive-Ready.apk)** · [Co nowego](https://github.com/M1CH4L9/drive-ready/releases/latest) · [Źródła i ograniczenia objaśnień](WYJASNIENIA.md)
 
-## Jak uruchomić wersję testową
+Wersja 1.0.0 działa od Androida 7.0. Pobierz plik APK i otwórz go na telefonie. Android może poprosić o zgodę na instalowanie z tego źródła. Nie potrzebujesz konta ani Sklepu Play. Dołączony zestaw 378 pytań działa od razu bez internetu.
 
-Zainstaluj `dist/Drive-Ready-0.3.1-test.apk` na poprzedniej wersji testowej. Pozostaw aplikację i jej dane na telefonie. Jeżeli pełna baza była już pobrana, po aktualizacji nadal jest dostępna. Pierwsza instalacja zawiera teksty i objaśnienia wszystkich 2135 pytań. Od razu można ćwiczyć 378 z kompletem multimediów, w tym uruchomić egzamin próbny.
+## Przejście z testowej wersji 0.3.x
 
-**Stan przed publikacją.** Transfer wymaga wydania `bank-v1` na GitHubie. Do czasu publikacji nowa instalacja korzysta z zestawu startowego. Testy pobierania przeprowadzono na oddzielnej instalacji z lokalną kopią danych.
+Wersja publiczna ma nowy podpis i identyfikator `pl.driveready.mobile`. Możesz mieć przez chwilę dwie ikony Drive Ready. W zakładce Baza na dole ekranu nowej aplikacji znajdziesz numer wersji.
 
-## Pobieranie po publikacji
+1. W testowej aplikacji wybierz **Baza → Zapisz kopię**. Zapisz plik w Pobranych.
+2. Zainstaluj wersję publiczną. Otwórz ją z instalatora i wybierz **Baza → Przywróć z pliku**. Potwierdź przywrócenie, zanim zaczniesz nową naukę.
+3. Pobierz pełną bazę w nowej aplikacji. Kopia postępów nie obejmuje zdjęć i filmów. Postępy dotyczące pytań spoza zestawu startowego zobaczysz po pobraniu materiałów.
+4. Sprawdź wyniki i zakładki. Dopiero wtedy możesz odinstalować wersję testową `pl.driveready.app`. Kolejne publiczne aktualizacje będą instalowane na poprzedniej wersji.
+
+## Pełna baza offline
 
 1. Na pierwszym ekranie wybierz **Pobierz pełną bazę**. Domyślnie wymagane jest połączenie bez limitu danych. Wyłączenie opcji Wi-Fi pozwala pobierać również przez sieć komórkową.
 2. Możesz się uczyć lub przełączyć na inną aplikację. Android obsługuje transfer w tle. W zakładce **Baza** sprawdzisz postęp i wstrzymasz pobieranie. Po przerwaniu wybierz **Wznów pobieranie**. Aplikacja pomija gotowe paczki, niedokończoną może pobrać ponownie.
 3. Po sprawdzeniu plików i wyjściu z bieżącej sesji zobaczysz **2135 / 2135**. Pełny zestaw działa bez internetu.
-4. Aktualizacje danych pobierają się po wykryciu zmian. Nowa wersja aplikacji ma osobny przycisk **Aktualizuj aplikację**. Android może poprosić o zgodę na instalowanie z tego źródła. Wróć do Drive Ready i potwierdź instalację. Przy zmianie klucza z testowego na produkcyjny użyj kopii postępów przed migracją. Nie usuwaj starej aplikacji bez sprawdzenia kopii.
+4. Aktualizacje danych pobierają się po wykryciu zmian. Nowa wersja aplikacji ma osobny przycisk **Aktualizuj aplikację**. Android może poprosić o zgodę na instalowanie z tego źródła. Wróć do Drive Ready i potwierdź instalację.
 
 ## Codzienna nauka
 
@@ -49,14 +54,14 @@ Skrypt importu wybiera kategorię B z arkusza „katalog”. Oryginały pozostaj
 
 W katalogu 072026 wszystkie 2135 pytań kategorii B pozostało w bazie. Dołączone materiały odwoływały się do 921 nazw filmów i 780 nazw zdjęć. Powtarzające się pliki o tej samej zawartości wystarczy przechowywać raz. Po połączeniu duplikatów jest 1670 plików. Filmy WMV są kodowane do MP4 (H.264, CRF 20), a zdjęcia do JPEG (jakość 95). To kompresja stratna. Oryginały pozostają dostępne do porównania w lokalnych archiwach źródłowych.
 
-Wersja testowa zajmuje około 103 MB w pliku APK. Łącznie z pobraniem pełnej bazy to około 3,99 GB. Po usunięciu kopii instalacyjnych aplikacja z pełną bazą zajmuje około 4 GB plus dane systemowe i postępy. Rozmiary podajemy w jednostkach dziesiętnych.
+Wydanie 1.0.0 zajmuje około 103 MB w pliku APK. Łącznie z pobraniem pełnej bazy to około 3,99 GB. Po usunięciu kopii instalacyjnych aplikacja z pełną bazą zajmuje około 4 GB plus dane systemowe i postępy. Rozmiary podajemy w jednostkach dziesiętnych.
 
 Jeden przycisk pobiera pełną bazę do nauki offline. Pakiety można pobierać po kolei i wznowić pobieranie bez ponownego ściągania ukończonych paczek. Pozwala to też uniknąć przechowywania na telefonie drugiej kopii całego folderu B. [GitHub Releases ogranicza rozmiar pojedynczego pliku do mniej niż 2 GiB](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
 ## Aktualizacje po publikacji
 
 1. Polecenie `python tools/monitor.py --check` pobiera aktualny arkusz i odczytuje nagłówki archiwów. Nie publikuje plików.
-2. W etapie 3 przed publikacją sprawdź [warunki ponownego użycia](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego), pochodzenie poszczególnych materiałów, podpis APK i migrację postępów.
+2. Przed zmianą źródła sprawdź [warunki ponownego użycia](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego), pochodzenie poszczególnych materiałów, podpis APK i migrację postępów.
 3. W repozytorium docelowym ustaw zmienną Actions `ENABLE_BANK=true` i uruchom ręcznie przepływ [Baza pytań B](../.github/workflows/bank.yml). Wymaga uprawnienia do zapisu wydań. Tworzy publiczne wydanie `bank-v1` z danymi. Pełne przetworzenie pobiera oba archiwa. Potrzebne jest miejsce na około 9,54 GB wejścia i około 3,9 GB przekonwertowanych materiałów, z dodatkowym zapasem na narzędzia i pliki tymczasowe.
 4. Aplikacja korzysta z publicznych zasobów repozytorium `M1CH4L9/drive-ready`. Pobiera mały `info.json`, porównuje znacznik katalogu i sprawdza SHA-256 pobranego `bank.json`. Każdy materiał ma nazwę odpowiadającą jego sumie SHA-256. Po publikacji sprawdź anonimowe pobranie z telefonu.
 5. Harmonogram przewiduje codzienną kontrolę o 04:21 UTC. Jeśli źródła się nie zmieniły, odświeża się tylko czas kontroli. Nowe paczki trafiają do wydania przed indeksem. Aplikacja przy uruchomieniu pełnej bazy sprawdza aktualizacje i pobiera tylko pakiety z brakującymi lub zmienionymi plikami. Ręczne sprawdzenie jest dostępne w zakładce Baza.
@@ -64,6 +69,10 @@ Jeden przycisk pobiera pełną bazę do nauki offline. Pakiety można pobierać 
 
 ## Wydanie aplikacji
 
-Po przygotowaniu APK podpisanego stałym kluczem wydawniczym uruchom `tools/prepare-release.ps1 -Apk <ścieżka> -CertificateSha256 <odcisk>`. Skrypt weryfikuje certyfikat, pakiet, wersję i kod kompilacji, po czym tworzy lokalnie `dist/vX.Y.Z/Drive-Ready.apk` i `update.json`. Nie publikuje plików. Zwiększaj versionCode przy każdej wersji. Nie publikuj APK z build-test.ps1.
+Po zbudowaniu lokalnego APK przez `tools/build-test.ps1` wydawca uruchamia w PowerShell 7 na Windows `./tools/sign-release.ps1`. Skrypt zakłada dostęp do oryginalnego klucza w `%LOCALAPPDATA%\DriveReady\Signing`. Klucz jest poza repozytorium i nie trafia do GitHub Actions. Jego hasło zabezpiecza DPAPI bieżącego profilu Windows. Nie inicjalizuj nowego klucza przy zmianie urządzenia. Potrzebujesz osobnej, zabezpieczonej kopii oryginalnego klucza i dostępu do hasła. Sam plik DPAPI nie jest przenośny.
+
+Aby utworzyć przenośną kopię na własnym bezpiecznym nośniku, uruchom w terminalu PowerShell 7 polecenie `./tools/sign-release.ps1 -BackupTo 'E:\Drive-Ready-backup.p12'` z odpowiednią ścieżką. Narzędzie keytool poprosi o nowe hasło do kopii. Zachowaj je oddzielnie. Nie umieszczaj klucza ani hasła na GitHubie.
+
+Odcisk SHA-256 certyfikatu wydawcy to `d8db2d0e691e486dc3d030cfdc2bc8a4cf82373a3732de20cfe29dbfb9d8d2a1`. Aby przygotować pliki z już podpisanego APK, uruchom `tools/prepare-release.ps1 -Apk <ścieżka> -CertificateSha256 <odcisk>`. Skrypt weryfikuje certyfikat, pakiet, wersję i kod kompilacji, po czym tworzy lokalnie `dist/vX.Y.Z/Drive-Ready.apk` i `update.json`. Nie publikuje plików. Zwiększaj versionCode przy każdej wersji. Nie publikuj APK z build-test.ps1.
 
 Do wydania oznaczonego `vX.Y.Z` dodaj oba pliki i ustaw je jako najnowsze wydanie aplikacji. Wydanie z multimediami pozostaje oddzielne. Telefon sprawdza `releases/latest/download/update.json` i pobiera APK z konkretnego tagu. Weryfikuje rozmiar, skrót, nazwę pakietu, wersję i zgodność podpisu, zanim otworzy instalator. Do sprawdzania aktualizacji nie potrzeba tokenu ani konta użytkownika.

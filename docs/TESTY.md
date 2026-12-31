@@ -1,5 +1,12 @@
 # Testy Drive Ready
 
+## 1.0.0 • Android
+
+- Pierwsze wydanie publiczne ma identyfikator `pl.driveready.mobile`, kod kompilacji 1 i podpisy APK v2 i v3. Rozmiar to 103 173 873 bajty. SHA-256 instalatora wynosi `d2009036065bc5ee1945397d0eae8d34ae15e9cfd4115e712e15aa0f4e836dcd`.
+- Na emulatorze Androida 14 zainstalowano podpisany APK obok wersji testowej. W trybie samolotowym uruchomiono zestaw 378 pytań i przywrócono z kopii poprzedniej aplikacji 2 zakładki, 41 wpisów odpowiedzi i 1 egzamin.
+- Plik XLSX pobrany z ministerstwa miał tę samą sumę SHA-256 co katalog użyty do budowy. Sprawdzono rozmiary i sumy kontrolne plików we wszystkich 64 archiwach. Wersje pytań, objaśnienia, działy i wykaz materiałów w indeksie wydania są zgodne z danymi użytymi w kompilacji.
+- Przeszła kontrola typów, 12 testów logiki aplikacji i 2 testy skryptu publikacji. Nie przeprowadzono niezależnej kontroli merytorycznej wszystkich objaśnień. [Zakres i zastrzeżenia](WYJASNIENIA.md).
+
 ## 0.3.1 na emulatorze Androida 14
 
 - Zaktualizowano 0.3.0 do kompilacji 6. APK ma 103 089 178 bajtów i SHA-256 `6e80de5f98b22d4a93207d51d3d7e68309795d84bc53f8cf7d375424a4bfa490`. Kompilacja potwierdziła zgodność znacznika katalogu. Kontrola typów i 12 testów TypeScript przeszły.
