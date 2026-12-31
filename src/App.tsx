@@ -5,6 +5,7 @@ import {
   useReducedMotion,
   useLeaving,
 } from "./Motion";
+import config from "../app.json";
 import { TopicSign } from "./TopicSign";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { useColorScheme } from "react-native";
@@ -1062,7 +1063,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           </T>
           <T w={0}>
             Pakiet z {date(bank.created)} ·{" "}
-            {bank.tag === "local" ? "wersja testowa" : bank.tag}
+            {bank.tag === "local" ? "zestaw startowy" : bank.tag}
           </T>
           {db.get("checked", 0) ? (
             <>
@@ -1137,9 +1138,26 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           </View>
           <T w={0} size={13} c={muted}>
             Źródło pytań i materiałów. Filmy przekonwertowano do MP4, obrazy do
-            JPEG. Podział na tematy jest autorski.
+            JPEG. Podział na tematy i objaśnienia są autorskie. Materiały
+            ministerstwa na licencji CC BY 3.0 PL.
           </T>
         </Tap>
+        <Tap
+          style={s.row}
+          onPress={() =>
+            Linking.openURL("https://creativecommons.org/licenses/by/3.0/pl/")
+          }
+        >
+          <I n="external-link" c={green} size={16} />
+          <T c={green} size={14}>
+            Warunki licencji CC BY 3.0 PL
+          </T>
+        </Tap>
+        <T w={0} size={13} c={muted}>
+          Drive Ready {config.expo.version} · Niezależna aplikacja edukacyjna.
+          Objaśnienia mogą zawierać błędy. W razie wątpliwości omów pytanie z
+          instruktorem.
+        </T>
       </>
     );
   }

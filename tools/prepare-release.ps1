@@ -7,8 +7,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path "$PSScriptRoot\..")
 if (Test-Path .tools/sdk) { . "$PSScriptRoot/env.ps1" }
 $tools = "$env:ANDROID_HOME\build-tools\36.0.0"
-$cert = & "$tools\apksigner.bat" verify --print-certs $Apk
-if ($LASTEXITCODE -or $cert -match 'CN=Android Debug' -or
+$cert = & "$tools\apksigner.bat" verify --verbose --print-certs $Apk
+if ($LASTEXITCODE -or -not ($cert -match '^Number of signers: 1$') -or $cert -match 'CN=Android Debug' -or
     -not ($cert -match "^Signer #1 certificate SHA-256 digest: $CertificateSha256$")) {
     throw 'Expected a verified production signing certificate.'
 }

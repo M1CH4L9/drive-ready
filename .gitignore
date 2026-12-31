@@ -9,6 +9,9 @@ node_modules/
 *.apk
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.dpapi
 *.log
 *.pyc
 __pycache__/
