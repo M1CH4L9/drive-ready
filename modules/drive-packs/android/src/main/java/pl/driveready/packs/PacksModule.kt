@@ -34,7 +34,7 @@ internal class MediaStore(private val ctx: Context) {
     val tmp = File.createTempFile("import", ".part", root)
     val buffer = ByteArray(128 * 1024)
     try {
-      ZipInputStream(open(src).buffered()).use { zip ->
+      ZipInputStream(open(src).buffered(128 * 1024)).use { zip ->
         val seen = mutableSetOf<String>()
         while (true) {
           val entry = zip.nextEntry ?: break
@@ -45,7 +45,7 @@ internal class MediaStore(private val ctx: Context) {
           val dest = File(root, name)
           val md = MessageDigest.getInstance("SHA-256")
           var total = 0L
-          tmp.outputStream().buffered().use { out ->
+          tmp.outputStream().buffered(128 * 1024).use { out ->
             while (true) {
               val n = zip.read(buffer)
               if (n < 0) break
@@ -56,8 +56,10 @@ internal class MediaStore(private val ctx: Context) {
               out.write(buffer, 0, n)
             }
           }
-          val hash = md.digest().joinToString("") { "%02x".format(it) }
-          require(total == size && hash == name.substringBefore('.'))
+          val hash = md.digest()
+          require(total == size && hash.indices.all { i ->
+            (hash[i].toInt() and 255) == name.substring(2*i, 2*i+2).toInt(16)
+          })
           check(tmp.renameTo(dest))
         }
         check(seen.size == expected.length())

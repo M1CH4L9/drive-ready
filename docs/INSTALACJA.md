@@ -16,7 +16,8 @@ Wersja publiczna ma nowy podpis i identyfikator `pl.driveready.mobile`. Możesz 
 ## Pełna baza offline
 
 1. Na pierwszym ekranie wybierz **Pobierz pełną bazę**. Domyślnie wymagane jest połączenie bez limitu danych. Wyłączenie opcji Wi-Fi pozwala pobierać również przez sieć komórkową.
-2. Możesz się uczyć lub przełączyć na inną aplikację. Android obsługuje transfer w tle. W zakładce **Baza** sprawdzisz postęp i wstrzymasz pobieranie. Po przerwaniu wybierz **Wznów pobieranie**. Aplikacja pomija gotowe paczki, niedokończoną może pobrać ponownie.
+2. Od wersji 1.0.1 aplikacja pobiera do trzech paczek naraz. Co kilka sekund uzupełnia pulę pytań o materiały, które przeszły kontrolę. Trwająca sesja zachowuje swój zestaw do wyjścia. Procent oznacza udział pobranych bajtów w bieżącym transferze. Po wznowieniu liczony jest od pozostałych paczek.
+   Android obsługuje transfer w tle. W zakładce **Baza** sprawdzisz postęp i wstrzymasz pobieranie. Po przerwaniu wybierz **Wznów pobieranie**. Aplikacja pomija gotowe paczki, niedokończone może pobrać ponownie.
 3. Po sprawdzeniu plików i wyjściu z bieżącej sesji zobaczysz **2135 / 2135**. Pełny zestaw działa bez internetu.
 4. Aktualizacje danych pobierają się po wykryciu zmian. Nowa wersja aplikacji ma osobny przycisk **Aktualizuj aplikację**. Android może poprosić o zgodę na instalowanie z tego źródła. Wróć do Drive Ready i potwierdź instalację.
 
@@ -56,7 +57,7 @@ W katalogu 072026 wszystkie 2135 pytań kategorii B pozostało w bazie. Dołącz
 
 Wydanie 1.0.0 zajmuje około 103 MB w pliku APK. Łącznie z pobraniem pełnej bazy to około 3,99 GB. Po usunięciu kopii instalacyjnych aplikacja z pełną bazą zajmuje około 4 GB plus dane systemowe i postępy. Rozmiary podajemy w jednostkach dziesiętnych.
 
-Jeden przycisk pobiera pełną bazę do nauki offline. Pakiety można pobierać po kolei i wznowić pobieranie bez ponownego ściągania ukończonych paczek. Pozwala to też uniknąć przechowywania na telefonie drugiej kopii całego folderu B. [GitHub Releases ogranicza rozmiar pojedynczego pliku do mniej niż 2 GiB](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+Jeden przycisk pobiera pełną bazę do nauki offline. Podczas aktualizacji wystarczy pobrać paczki zawierające brakujące lub zmienione pliki. Nowa wersja katalogu zastępuje poprzednią po pobraniu całości zmian. [GitHub Releases ogranicza rozmiar pojedynczego pliku do mniej niż 2 GiB](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
 ## Aktualizacje po publikacji
 

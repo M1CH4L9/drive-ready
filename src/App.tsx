@@ -50,6 +50,11 @@ import { useUpdates } from "./useUpdates";
 
 type Page =
   "Start" | "Nauka" | "Powtórki" | "Baza" | "Egzamin" | "Błędy" | "Zapisane";
+// Restore once per mount. Feeding throttled positions back during a fling rewinds it.
+function PageScroll({ initialY, ...props }: React.ComponentProps<typeof ScrollView> & { initialY: number }) {
+  const offset = useRef({ x: 0, y: initialY });
+  return <ScrollView {...props} contentOffset={offset.current} overScrollMode="never" />;
+}
 const tabs: [Page, Icon][] = [
   ["Start", "home"],
   ["Nauka", "book-open"],
@@ -594,7 +599,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         <T size={14} w={2}>
           {full
             ? "Pełna baza offline"
-            : "Zestaw startowy · " + all.length + " pytań"}
+            : "Dostępne offline · " + all.length + " z " + bank.questions.length}
         </T>
         {full && Date.now() - Date.parse(source) > 3 * 86400000 && (
           <T size={13} c={red}>
@@ -603,8 +608,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         )}
         {!full && (
           <T size={13} c={amber}>
-            {updates.running ? "Pobieranie" : "Pobierz komplet"} ·{" "}
-            {bank.questions.length} pytań
+            {updates.running && updates.kind === "bank" ? "Pobieranie w tle" : "Pobierz komplet do nauki offline"}
           </T>
         )}
       </View>
@@ -699,17 +703,22 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         <>
           <Bar progress={transfer.progress} />
           <T c={muted}>
-            {Math.floor(transfer.progress * 100)}% · Możesz dalej się uczyć.
+            {Math.floor(transfer.progress * 100)}% · {kind === "bank" && !full
+              ? `Dostępne pytania: ${all.length} z ${bank.questions.length}`
+              : "Możesz dalej się uczyć."}
           </T>
+          {kind === "bank" && !full && (
+            <T size={14}>Możesz już ćwiczyć. Kolejne pytania pojawią się w miarę pobierania materiałów.</T>
+          )}
           <Btn light icon="pause" title="Wstrzymaj" onPress={db.pause} />
         </>
       ) : (
         <>
           {!full && (
             <T w={0}>
-              {bank.questions.length} pytań ze zdjęciami i filmami. Pobranie
-              całości zajmie ok. {sizeText(bytes(bank.packs))}. Później możesz
-              uczyć się bez internetu.
+              Teraz możesz rozwiązać {all.length} z {bank.questions.length} pytań.
+              {" "}Pobierz zdjęcia i filmy, żeby odblokować resztę offline.
+              {" "}Pełny zestaw zajmuje {sizeText(bytes(bank.packs))}. Możesz się uczyć w trakcie pobierania.
             </T>
           )}
           {paused && (
@@ -1042,7 +1051,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             </View>
             <View style={s.flex}>
               <T w={2} size={18}>
-                {full ? "Pełna baza" : "Zestaw startowy"}
+                {full ? "Pełna baza" : "Dostępne pytania"}
               </T>
               <T size={13} c={muted}>
                 Kategoria B · język polski
@@ -1265,8 +1274,8 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         {studyVisible ? (
           learn()
         ) : (
-          <ScrollView
-            contentOffset={{ x: 0, y: offsets.current[page] || 0 }}
+          <PageScroll
+            initialY={offsets.current[page] || 0}
             onScroll={(e) => {
               offsets.current[page] = Math.max(
                 0,
@@ -1326,7 +1335,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                 {history}
               </>
             )}
-          </ScrollView>
+          </PageScroll>
         )}
       </Scene>
       {!exam && (

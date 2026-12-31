@@ -147,6 +147,14 @@ export function reconcileHistory(rows: Picked[], current: Question[]) {
     },
   }));
 }
+// Only committed files count. Partial downloads have temporary names and are never exposed.
+export function playable(b: Bank, have: Record<string, number>) {
+  const ready = new Set<string>();
+  for (const p of b.packs)
+    for (const [file, size] of Object.entries(p.files))
+      if (have[file] === size) ready.add(file);
+  return b.questions.filter((q) => !q.file || ready.has(q.file));
+}
 export function missing(b: Bank, inventory: Record<string, number>) {
   return b.packs.filter((p) =>
     Object.entries(p.files).some(([f, n]) => inventory[f] !== n),

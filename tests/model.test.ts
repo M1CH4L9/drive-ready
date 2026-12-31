@@ -17,12 +17,33 @@ import {
   checkUpdate,
   checkIndex,
   planDownload,
+  playable,
 } from "../src/model";
 const bank = raw as unknown as Bank;
 const full = bank.questions;
 const starter = full.filter(
   (q) => !q.file || Object.hasOwn(raw.starter, q.file),
 );
+test("offline pool grows by verified file, survives partial packs and reaches the full bank", () => {
+  const have: Record<string, number> = { ...raw.starter };
+  assert.deepEqual(playable(bank, have), starter);
+  const pack = bank.packs.find(p => Object.keys(p.files).some(f => !have[f]))!;
+  const name = Object.keys(pack.files).find(f => !have[f])!;
+  have[name + ".part"] = pack.files[name];
+  have[name] = pack.files[name] - 1;
+  assert.deepEqual(playable(bank, have), starter);
+  have[name]++;
+  const expanded = playable(bank, have);
+  assert.equal(expanded.length, starter.length + full.filter(q => q.file === name).length);
+  assert.equal(draw(expanded).length, 32);
+  Object.assign(have, pack.files);
+  assert.ok(!missing(bank, have).includes(pack));
+  for (const p of bank.packs) Object.assign(have, p.files);
+  assert.deepEqual(playable(bank, have), full);
+  assert.equal(planDownload(bank, have).download, 0);
+  delete have[name];
+  assert.equal(planDownload(bank, have).download, bytes([pack]));
+});
 test("catalogue and starter are both playable", () => {
   assert.equal(checkBank(bank), bank);
   assert.equal(new Set(full.map((q) => q.id)).size, full.length);

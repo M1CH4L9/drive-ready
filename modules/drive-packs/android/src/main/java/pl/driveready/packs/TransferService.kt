@@ -10,13 +10,17 @@ import android.os.Looper
 import android.os.SystemClock
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONObject
 
 internal const val RELEASES = "https://github.com/M1CH4L9/drive-ready/releases/download/"
 internal fun metered(ctx: Context) = ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
 
 // Only a file name crosses the service boundary. The catalogue exceeds Binder's transaction limit.
-// One writer, immutable media. A stopped process loses at most the unfinished pack.
+// Each pack owns disjoint filenames. Only fully verified files become visible.
 class TransferService : Service() {
   companion object {
     private const val CHANNEL = "drive_ready_transfers"
@@ -79,7 +83,7 @@ class TransferService : Service() {
       .setProgress(100, (100 * fraction).toInt(), fraction == 0.0).build()
   }
 
-  private fun report(value: Double, force: Boolean = false) {
+  @Synchronized private fun report(value: Double, force: Boolean = false) {
     if (paused) throw InterruptedException()
     fraction = value.coerceIn(0.0, 1.0)
     val now = SystemClock.elapsedRealtime()
@@ -97,35 +101,64 @@ class TransferService : Service() {
     require(bank.getString("tag") == "bank-v1")
     val store = MediaStore(this)
     val packs = bank.getJSONArray("packs")
+    val root = store.dir
     val todo = (0 until packs.length()).map { packs.getJSONObject(it) }.filter { p ->
       val files = p.getJSONObject("files")
-      files.keys().asSequence().any { File(store.dir, it).length() != files.getLong(it) }
-    }
-    val total = todo.sumOf { p ->
+      files.keys().asSequence().any { File(root, it).length() != files.getLong(it) }
+    }.map { p ->
       val files = p.getJSONObject("files")
-      files.keys().asSequence().sumOf { files.getLong(it) }
-    }
+      p to files.keys().asSequence().sumOf { files.getLong(it) }
+    }.sortedBy { it.second }
+    if (todo.isEmpty()) return
+    val total = todo.sumOf { it.second }
+    val next = AtomicInteger()
+    val failure = AtomicReference<Exception?>()
+    val workers = minOf(3, todo.size)
+    val pool = Executors.newFixedThreadPool(workers)
     var received = 0L
-    for (p in todo) {
+    fun advance(delta: Long, force: Boolean = false) = synchronized(this) {
+      if (failure.get() != null) throw InterruptedException()
+      received += delta
+      report(received.toDouble() / total, force)
+    }
+    fun fetch(p: JSONObject) {
       val name = p.getString("name")
       require(Regex("B-[0-9]{2}-[0-9a-f]{16}\\.zip").matches(name))
-      report(received.toDouble() / total, true)
-      val before = received
       for (attempt in 0..2) {
+        advance(0, true)
+        var partial = 0L
         try {
           store.install(RELEASES + "bank-v1/" + name, p.getJSONObject("files")) {
-            received += it
-            report(received.toDouble() / total)
+            partial += it
+            advance(it.toLong())
           }
           break
         } catch (e: IOException) {
           if (attempt == 2) throw e
-          received = before
+          advance(-partial)
           Thread.sleep(1000L shl attempt)
-          report(received.toDouble() / total, true)
         }
       }
     }
+    repeat(workers) {
+      pool.execute {
+        try {
+          while (failure.get() == null) {
+            val pack = todo.getOrNull(next.getAndIncrement()) ?: break
+            fetch(pack.first)
+          }
+        } catch (e: Exception) {
+          failure.compareAndSet(null, e)
+        }
+      }
+    }
+    pool.shutdown()
+    // Keep ownership of the transfer until every writer has closed its temporary file.
+    while (!pool.awaitTermination(1, TimeUnit.SECONDS)) {
+      if (paused || failure.get() != null) pool.shutdownNow()
+    }
+    failure.get()?.let { throw it }
+    if (paused) throw InterruptedException()
   }
 
   override fun onBind(intent: Intent?) = null

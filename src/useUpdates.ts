@@ -29,6 +29,7 @@ export function useUpdates(
   const lock = useRef(false),
     settings = useRef(false),
     prompt = useRef(false);
+  const lastScan = useRef(0);
   const running = transfer.state === "running" || transfer.state === "done";
   const paused = transfer.state === "paused";
   const latestInstaller =
@@ -128,7 +129,22 @@ export function useUpdates(
         return;
       const t = db.transfer();
       if (t.state !== "done") {
-        sync(t);
+        if (
+          !lib.full && kind === "bank" &&
+          (t.state === "paused" || Date.now() - lastScan.current >= 4000)
+        ) {
+          lastScan.current = Date.now();
+          lock.current = true;
+          try {
+            const expanded = await db.expand(lib);
+            if (active && !quiz.current && expanded !== lib) library(expanded);
+          } catch {
+            // A transient read error must not interrupt the background transfer.
+          } finally {
+            lock.current = false;
+          }
+        }
+        if (active && !quiz.current) sync(t);
         return;
       }
       lock.current = true;
@@ -159,7 +175,7 @@ export function useUpdates(
       active = false;
       clearInterval(timer);
     };
-  }, [lib, running]);
+  }, [lib, running, kind]);
   useEffect(() => {
     if (!lib) return;
     const sub = AppState.addEventListener("change", (state) => {

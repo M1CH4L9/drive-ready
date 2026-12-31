@@ -1,5 +1,12 @@
 # Testy Drive Ready
 
+## 1.0.1 • Android
+
+- Aktualizacja podpisanego wydania 1.0.0 na emulatorze Androida 14 zachowała postępy. Instalator ma 103 173 873 bajty i SHA-256 `3e24541f6a3ef176dbccbc1323c805144110d8afff0d48c68ab0c3e42edaf444`.
+- Przy transferze z GitHub Releases licznik wzrósł z 378 do 419 przy 1% pobrania. Po pauzie i wymuszonym ponownym uruchomieniu aplikacja nadal widziała 520 pytań. Po wznowieniu liczba dostępnych pytań rosła dalej. Procent dotyczy bajtów w bieżącym transferze, więc te wartości mogą się różnić między urządzeniami.
+- Po szybkim przewinięciu na dół odczytano te same pozycje ostatnich elementów Startu i Bazy w dwóch pomiarach podczas transferu. Sprawdzono również powrót do góry. Test nie mierzy płynności na fizycznym telefonie.
+- Kontrola typów i 13 testów logiki przeszły. Test częściowej bazy obejmuje niekompletny plik, rozszerzenie puli egzaminu i pobranie jednej paczki po utracie jednego pliku.
+
 ## 1.0.0 • Android
 
 - Zweryfikowano sumy kontrolne 68 plików obu publicznych wydań w API GitHuba. Bez logowania pobrano instalator, `update.json`, `info.json`, `bank.json` i jedną paczkę multimediów. Pobrany APK odpowiada podpisanemu plikowi lokalnemu. Pełny transfer 64 paczek przetestowano wcześniej na lokalnym serwerze w wersji QA.

@@ -11,6 +11,7 @@ import {
   checkUpdate,
   checkIndex,
   planDownload,
+  playable,
   Update,
   missing,
   sizeText,
@@ -124,9 +125,15 @@ export const clearTransfer = () => native.clearTransfer();
 export const openInstaller = (apk: Update): Promise<boolean> =>
   native.openInstaller(JSON.stringify(apk));
 
-export type Library = { bank: Bank; full: boolean };
-export const active = (l: Library) => (l.full ? l.bank.questions : starter);
+export type Library = { bank: Bank; full: boolean; ready?: Question[] };
+export const active = (l: Library) => (l.full ? l.bank.questions : l.ready || starter);
 export const local: Library = { bank: initial, full: false };
+// Keep the installed question revisions until activation of a fully downloaded update.
+export async function expand(current: Library): Promise<Library> {
+  if (current.full) return current;
+  const ready = playable(current.bank, await native.inventory());
+  return ready.length > active(current).length ? { ...current, ready } : current;
+}
 // Chunk the JSON to keep each SQLite cursor row small as explanations grow.
 function readBank() {
   const chunks = db.getAllSync<{ data: string }>(
@@ -166,7 +173,7 @@ export async function boot(): Promise<Library> {
     return { bank: current, full: true };
   if (Object.entries(embedded.starter).some(([f, s]) => files[f] !== s))
     await native.install("starter", JSON.stringify(embedded.starter));
-  return local;
+  return expand(local);
 }
 
 async function request(path: string, limit: number) {
