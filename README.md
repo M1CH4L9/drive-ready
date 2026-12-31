@@ -12,6 +12,8 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 Android 7.0 or later · Polish interface · 103 MB installer
 
+The [iPhone development build](docs/IOS.md) runs in the iOS simulator. A signed version for iPhone is not available yet.
+
 If you used a 0.3.x test build, save a progress backup before switching. The public edition installs alongside the test app. [Migration guide in Polish](docs/INSTALACJA.md#przejście-z-testowej-wersji-03x).
 
 ## What you can do
@@ -48,6 +50,6 @@ Question source and scoring information come from the [Polish Ministry of Infras
 
 ## Build from source
 
-The app uses React Native, Expo SDK 54, TypeScript, SQLite and a Kotlin module for media import. It requires an Android build. Follow the [Windows build instructions](docs/INSTALACJA.md#jak-odtworzyć-kompilację) to prepare the official spreadsheet and archives, generate the local question bank and build the APK.
+The app uses React Native, Expo SDK 54, TypeScript, SQLite and native media modules in Kotlin and Swift. Follow the [Windows build instructions](docs/INSTALACJA.md#jak-odtworzyć-kompilację) to prepare the official spreadsheet and archives, generate the local question bank and build the APK.
 
 Once the bank is ready, run `npm run typecheck` and `npm test` to check the app logic.

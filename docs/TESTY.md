@@ -1,6 +1,10 @@
 # Testy Drive Ready
 
+Wyniki pierwszej kompilacji na [symulatorze iPhone’a](IOS.md#symulator) opisano oddzielnie.
+
 ## 1.0.2 • Android
+
+- Na ekranie emulatora skróconym do 1080 × 1580 pikseli pozycje górnego i dolnego elementu Startu były stabilne w pomiarach po szybkim przewinięciu. Plik pobrany anonimowo z najnowszego wydania miał ten sam skrót co sprawdzony APK.
 
 - Aktualizacja w trybie samolotowym przez instalator na emulatorze Androida 14 zachowała 2135 pytań i postępy z 1.0.1. Po szybkim przewinięciu do obu krawędzi i zmianie zakładek nagłówek Bazy wracał dokładnie na pozycję początkową we wszystkich trzech próbach.
 - Kompilacja, kontrola typów i 13 testów zakończone powodzeniem. SHA-256 podpisanego instalatora to `a73d3bf90b29f4868d81277ac1924efe884fda79a0c2ece7e42f516f3422786d`.
