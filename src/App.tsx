@@ -16,6 +16,7 @@ import {
   Alert,
   ActivityIndicator,
   Keyboard,
+  Platform,
   Modal,
   BackHandler,
   FlatList,
@@ -82,7 +83,8 @@ export default function App() {
   }
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(theme.bg);
-    void NavigationBar.setButtonStyleAsync(theme.dark ? "light" : "dark");
+    if (Platform.OS === "android")
+      void NavigationBar.setButtonStyleAsync(theme.dark ? "light" : "dark");
   }, [theme]);
 
   return (

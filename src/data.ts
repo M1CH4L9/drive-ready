@@ -1,4 +1,5 @@
 import { Snapshot, decodeBackup } from "./backup";
+import { Platform } from "react-native";
 import * as SQLite from "expo-sqlite";
 import { requireNativeModule } from "expo-modules-core";
 import * as FS from "expo-file-system/legacy";
@@ -194,6 +195,7 @@ async function request(path: string, limit: number) {
   }
 }
 export async function release() {
+  if (Platform.OS !== "android") return null;
   const raw = await request(releases + "latest/download/update.json", 4096);
   return raw ? checkUpdate(JSON.parse(raw), version) : null;
 }
@@ -226,8 +228,9 @@ export async function remote(current: Library, manual: boolean) {
 }
 export async function beginBank(bank: Bank, wifi: boolean) {
   const { required } = planDownload(bank, await native.inventory());
-  if ((await FS.getFreeDiskStorageAsync()) < required)
-    throw Error("Zwolnij miejsce. Potrzeba ok. " + sizeText(required) + ".");
+  const space = required + (Platform.OS === "ios" ? 350e6 : 0);
+  if ((await FS.getFreeDiskStorageAsync()) < space)
+    throw Error("Zwolnij miejsce. Potrzeba ok. " + sizeText(space) + ".");
   await native.begin(JSON.stringify({ kind: "bank", bank }), wifi);
 }
 export async function beginApk(apk: Update, wifi: boolean) {
@@ -299,15 +302,17 @@ export async function exportProgress() {
     !payload.exams.length
   )
     return "Nie masz jeszcze postępów do zapisania.";
+  if (Platform.OS === "ios")
+    return await native.exportBackup(JSON.stringify(payload)) ? "Zapisano kopię postępów." : "";
   const path = await native.backupFile(true);
   if (!path) return "";
   await native.writeBackup(path, JSON.stringify(payload));
   return "Zapisano kopię postępów.";
 }
 export async function importProgress(bank: Bank) {
-  const path = await native.backupFile(false);
-  if (!path) return null;
-  const data = decodeBackup(await native.readBackup(path), bank);
+  const text = Platform.OS === "ios" ? await native.importBackup() : await readAndroidBackup();
+  if (!text) return null;
+  const data = decodeBackup(text, bank);
   return {
     data,
     apply: () =>
@@ -344,4 +349,8 @@ export async function importProgress(bank: Bank) {
         set("resume", data.resume);
       }),
   };
+}
+async function readAndroidBackup() {
+  const path = await native.backupFile(false);
+  return path ? await native.readBackup(path) : "";
 }

@@ -2,6 +2,17 @@ const { withDangerousMod, withAppBuildGradle } = require("expo/config-plugins");
 const path = require("node:path");
 const fs = require("node:fs");
 module.exports = (config) => {
+  config = withDangerousMod(config, [
+    "ios",
+    async (c) => {
+      const { projectRoot } = c.modRequest;
+      fs.copyFileSync(
+        path.join(projectRoot, "build/starter.zip"),
+        path.join(projectRoot, "modules/drive-packs/ios/starter.zip"),
+      );
+      return c;
+    },
+  ]);
   // React Native only tracks JS/TS by default. A data-only update must also rebuild Hermes.
   config = withAppBuildGradle(config, (c) => {
     const marker = "// Drive Ready bundle inputs";

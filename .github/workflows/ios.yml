@@ -1,0 +1,56 @@
+name: iOS simulator
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare offline sample
+        run: python3 tools/local/starter.py
+      - run: npm ci --no-audit --no-fund
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Build for the iPhone simulator
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/DriveReady.xcworkspace -scheme DriveReady \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/apple ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
+            CODE_SIGNING_ALLOWED=NO build | tee build/xcode.log | grep -E 'error:|BUILD |DrivePacks.swift|OfflineBank.swift|PacksModule.swift'
+      - name: Launch and verify starter import
+        run: |
+          app=build/apple/Build/Products/Release-iphonesimulator/DriveReady.app
+          test -s "$app/starter.zip"
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for os,items in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in os for d in items if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" pl.driveready.mobile
+          root=$(xcrun simctl get_app_container "$device" pl.driveready.mobile data)
+          sleep 18
+          xcrun simctl io "$device" screenshot build/ios.png
+          python3 - "$root/Documents/bank" <<'PY'
+          import json, pathlib, hashlib, sys
+          files = json.load(open("src/bank.json"))["starter"]
+          for name, size in files.items():
+              raw = (pathlib.Path(sys.argv[1]) / name).read_bytes()
+              assert len(raw) == size and hashlib.sha256(raw).hexdigest() == name.split(".")[0]
+          print(len(files), "starter files verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-screen
+          path: build/ios.png
+          if-no-files-found: ignore

@@ -1,1 +1,5 @@
-{"platforms":["android"],"android":{"modules":["pl.driveready.packs.PacksModule"]}}
+{
+  "platforms": ["android", "apple"],
+  "android": { "modules": ["pl.driveready.packs.PacksModule"] },
+  "apple": { "modules": ["PacksModule"] }
+}
