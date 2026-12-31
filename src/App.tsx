@@ -14,6 +14,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   ActivityIndicator,
+  Keyboard,
   Modal,
   BackHandler,
   FlatList,
@@ -235,8 +236,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
 
   function go(p: Page) {
     if (p === "Błędy" || p === "Zapisane") origin.current = page;
-    if (query) offsets.current.Nauka = 0;
-    search("");
+    if (page === "Nauka") Keyboard.dismiss();
     show(p);
   }
   function bookmark(id: number) {
@@ -298,14 +298,35 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     if (resumable) db.set("resume", { name, id: list[i].id });
     quiz({ list, name, start: i, resume: resumable });
   }
-  // Reuse the parked topic list during back navigation and download progress ticks.
+  // Prepare the first viewport during idle time, without delaying the home screen.
+  const [prepared, prepare] = useState(false);
+  const studyVisible = page === "Nauka";
+  useEffect(() => {
+    if (!lib || prepared) return;
+    if (studyVisible) {
+      prepare(true);
+      return;
+    }
+    const id = requestIdleCallback(() => prepare(true));
+    return () => cancelIdleCallback(id);
+  }, [lib, prepared, studyVisible]);
+  const readyForStudy = prepared || studyVisible;
+  const filterText = query.trim().toLowerCase();
+  const matches = useMemo(
+    () =>
+      filterText
+        ? all.filter((q) =>
+            (q.id + " " + q.text).toLowerCase().includes(filterText),
+          )
+        : [],
+    [all, filterText],
+  );
+  // Reuse card elements across tab changes and updates to download progress.
   const topicCards = useMemo(
     () =>
-      page === "Nauka"
+      readyForStudy
         ? topics
-            .filter((t) =>
-              t.name.toLowerCase().includes(query.toLowerCase().trim()),
-            )
+            .filter((t) => t.name.toLowerCase().includes(filterText))
             .map((t) => {
               const answered = done(t.list);
               const mistakes = t.list.filter(
@@ -378,7 +399,18 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
               );
             })
         : null,
-    [page, topics, query, data.last, dark, s, muted, red, danger, progress],
+    [
+      readyForStudy,
+      topics,
+      filterText,
+      data.last,
+      dark,
+      s,
+      muted,
+      red,
+      danger,
+      progress,
+    ],
   );
   function resumeStudy() {
     const t = topics.find((t) => t.name === resume?.name);
@@ -866,47 +898,58 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     );
   }
   function learn() {
-    const match = !query
-      ? []
-      : all.filter((q) =>
-          ("" + q.id + " " + q.text)
-            .toLowerCase()
-            .includes(query.toLowerCase().trim()),
-        );
+    const match = matches;
     return (
-      <>
-        {heading("Nauka")}
-        {searchBox("Szukaj działu, treści lub numeru")}
-        {!query && (
-          <Btn
-            title="Wszystkie pytania"
-            onPress={() => start("Wszystkie pytania", all)}
-            icon="arrow-right"
-          />
-        )}
-        {topicCards}
-        {!!query && (
-          <>
-            <T w={2}>Pasujące pytania ({match.length})</T>
-            {match.slice(0, 60).map((q, i) => (
-              <Tap
-                key={q.id}
-                onPress={() => start("Wyniki wyszukiwania", match, i, false)}
-                style={s.card}
-              >
-                <T c={green} size={12}>
-                  #{q.id} · {q.topic}
-                </T>
-                <T>{q.text}</T>
-              </Tap>
-            ))}
-            {match.length > 60 && (
-              <T c={muted}>Doprecyzuj wyszukiwanie, aby zawęzić listę.</T>
+      <FlatList
+        data={topicCards}
+        keyExtractor={(item) => String(item.key)}
+        renderItem={({ item }) => item}
+        initialNumToRender={8}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[s.pad, { paddingTop: 10 }]}
+        ListHeaderComponent={
+          <View style={{ gap: 14 }}>
+            {heading("Nauka")}
+            {searchBox("Szukaj działu, treści lub numeru")}
+            {!query && (
+              <Btn
+                title="Wszystkie pytania"
+                onPress={() => start("Wszystkie pytania", all)}
+                icon="arrow-right"
+              />
             )}
-          </>
-        )}
-        {!full && bankInfo}
-      </>
+          </View>
+        }
+        ListFooterComponent={
+          <View style={{ gap: 14 }}>
+            {!!query && (
+              <>
+                <T w={2}>Pasujące pytania ({match.length})</T>
+                {match.slice(0, 60).map((q, i) => (
+                  <Tap
+                    key={q.id}
+                    onPress={() =>
+                      start("Wyniki wyszukiwania", match, i, false)
+                    }
+                    style={s.card}
+                  >
+                    <T c={green} size={12}>
+                      #{q.id} · {q.topic}
+                    </T>
+                    <T>{q.text}</T>
+                  </Tap>
+                ))}
+                {match.length > 60 && (
+                  <T c={muted}>Doprecyzuj wyszukiwanie, aby zawęzić listę.</T>
+                )}
+              </>
+            )}
+            {!full && bankInfo}
+          </View>
+        }
+      />
     );
   }
   async function backup(restore: boolean) {
@@ -1192,71 +1235,81 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     exam ? 1 : 0,
     <View style={s.flex}>
       {exam && <Header title="Egzamin próbny" back={back} />}
-      <Scene id={page} rank={tabs.findIndex(([p]) => p === page)}>
-        <ScrollView
-          contentOffset={{ x: 0, y: offsets.current[page] || 0 }}
-          onScroll={(e) => {
-            if (!query)
+      <Scene
+        id={page}
+        rank={tabs.findIndex(([p]) => p === page)}
+        standby={
+          readyForStudy && !exam && !studyVisible
+            ? { id: "Nauka", rank: 1, children: learn() }
+            : undefined
+        }
+      >
+        {studyVisible ? (
+          learn()
+        ) : (
+          <ScrollView
+            contentOffset={{ x: 0, y: offsets.current[page] || 0 }}
+            onScroll={(e) => {
               offsets.current[page] = Math.max(
                 0,
                 e.nativeEvent.contentOffset.y,
               );
-          }}
-          scrollEventThrottle={32}
-          contentContainerStyle={[s.pad, { paddingTop: 10 }]}
-          keyboardShouldPersistTaps="handled"
-        >
-          {page === "Start" ? (
-            home()
-          ) : page === "Nauka" ? (
-            learn()
-          ) : page === "Baza" ? (
-            bankPage()
-          ) : exam ? (
-            <>
-              <View style={s.card}>
-                <T w={3} size={24}>
-                  25 minut · 32 pytania
-                </T>
-                <T c={green} w={2}>
-                  Próg zdania 68 / 74 pkt
-                </T>
-                <View style={s.line} />
-                <T w={2}>20 pytań podstawowych</T>
-                <T w={0}>
-                  20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
-                  obejrzysz raz. Możesz skrócić czytanie przyciskiem na dole. Po
-                  20 s aplikacja sama przejdzie dalej.
-                </T>
-                <T w={2}>12 pytań specjalistycznych</T>
-                <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
-                <T c={muted} size={14}>
-                  Po przejściu dalej nie można wrócić. Brak odpowiedzi to 0 pkt.
-                </T>
-              </View>
-              {!full && bankInfo}
-              <Btn
-                title="Rozpocznij egzamin"
-                icon="play"
-                onPress={() =>
-                  quiz({
-                    name: "Egzamin",
-                    list: draw(all),
-                    start: 0,
-                    exam: true,
-                  })
-                }
-              />
-              {history}
-            </>
-          ) : (
-            <>
-              {heading("Powtórki")}
-              {tiles}
-              {history}
-            </>
-          )}
-        </ScrollView>
+            }}
+            scrollEventThrottle={32}
+            contentContainerStyle={[s.pad, { paddingTop: 10 }]}
+            keyboardShouldPersistTaps="handled"
+          >
+            {page === "Start" ? (
+              home()
+            ) : page === "Baza" ? (
+              bankPage()
+            ) : exam ? (
+              <>
+                <View style={s.card}>
+                  <T w={3} size={24}>
+                    25 minut · 32 pytania
+                  </T>
+                  <T c={green} w={2}>
+                    Próg zdania 68 / 74 pkt
+                  </T>
+                  <View style={s.line} />
+                  <T w={2}>20 pytań podstawowych</T>
+                  <T w={0}>
+                    20 s na przeczytanie, 15 s na odpowiedź TAK lub NIE. Film
+                    obejrzysz raz. Możesz skrócić czytanie przyciskiem na dole.
+                    Po 20 s aplikacja sama przejdzie dalej.
+                  </T>
+                  <T w={2}>12 pytań specjalistycznych</T>
+                  <T w={0}>50 s na przeczytanie i wybór A, B lub C.</T>
+                  <T c={muted} size={14}>
+                    Po przejściu dalej nie można wrócić. Brak odpowiedzi to 0
+                    pkt.
+                  </T>
+                </View>
+                {!full && bankInfo}
+                <Btn
+                  title="Rozpocznij egzamin"
+                  icon="play"
+                  onPress={() =>
+                    quiz({
+                      name: "Egzamin",
+                      list: draw(all),
+                      start: 0,
+                      exam: true,
+                    })
+                  }
+                />
+                {history}
+              </>
+            ) : (
+              <>
+                {heading("Powtórki")}
+                {tiles}
+                {history}
+              </>
+            )}
+          </ScrollView>
+        )}
       </Scene>
       {!exam && (
         <View

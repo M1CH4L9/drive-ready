@@ -1,10 +1,10 @@
 # Drive Ready na Androidzie
 
-Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline od pierwszego uruchomienia. Wersja 0.3.0 zawiera [autorskie wyjaśnienia i zastrzeżenia do pytań](WYJASNIENIA.md).
+Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline od pierwszego uruchomienia. Wersja 0.3.1 zawiera [autorskie wyjaśnienia i zastrzeżenia do pytań](WYJASNIENIA.md).
 
 ## Jak uruchomić wersję testową
 
-Zainstaluj `dist/Drive-Ready-0.3.0-test.apk` na poprzedniej wersji testowej. Pozostaw aplikację i jej dane na telefonie. Jeżeli pełna baza była już pobrana, po aktualizacji nadal jest dostępna. Pierwsza instalacja zawiera teksty i objaśnienia wszystkich 2135 pytań. Od razu można ćwiczyć 378 z kompletem multimediów, w tym uruchomić egzamin próbny.
+Zainstaluj `dist/Drive-Ready-0.3.1-test.apk` na poprzedniej wersji testowej. Pozostaw aplikację i jej dane na telefonie. Jeżeli pełna baza była już pobrana, po aktualizacji nadal jest dostępna. Pierwsza instalacja zawiera teksty i objaśnienia wszystkich 2135 pytań. Od razu można ćwiczyć 378 z kompletem multimediów, w tym uruchomić egzamin próbny.
 
 **Stan przed publikacją.** Transfer wymaga wydania `bank-v1` na GitHubie. Do czasu publikacji nowa instalacja korzysta z zestawu startowego. Testy pobierania przeprowadzono na oddzielnej instalacji z lokalną kopią danych.
 

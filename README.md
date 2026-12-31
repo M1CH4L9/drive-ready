@@ -8,7 +8,7 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 ## Android preview
 
-Version **0.3.0** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
+Version **0.3.1** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
 
 ## What you can do
 

@@ -1,5 +1,10 @@
 # Testy Drive Ready
 
+## 0.3.1 na emulatorze Androida 14
+
+- Zaktualizowano 0.3.0 do kompilacji 6. APK ma 103 089 178 bajtów i SHA-256 `6e80de5f98b22d4a93207d51d3d7e68309795d84bc53f8cf7d375424a4bfa490`. Kompilacja potwierdziła zgodność znacznika katalogu. Kontrola typów i 12 testów TypeScript przeszły.
+- Cztery sekundy po uruchomieniu każdej wersji wyzerowano statystyki `dumpsys gfxinfo` i wykonano pięć cykli Start → Nauka → Start z przerwami 700 ms. W 0.3.0 spóźnionych było 20 z 344 klatek, a w 0.3.1 było ich 12 z 350. 99. percentyl czasu klatki wyniósł odpowiednio 97 i 48 ms. To pojedyncze serie na emulatorze, nie pomiar czasu od dotknięcia ekranu do wyświetlenia listy na S25.
+
 ## 0.3.0 na emulatorze Androida 14
 
 - Końcowy APK `pl.driveready.app` ma numer kompilacji 5, rozmiar 103 088 494 bajtów i podpis testowy Androida v2. SHA-256 wynosi `860340695bdc636b95335be7585a856d3f1e25e3d99d928a764e206fd532e3e8`. Katalog ma znacznik `2026-12-31T00:49:12.227109+00:00`. Porównano starter z plikiem z kompilacji i sprawdzono obecność docelowego adresu GitHuba oraz brak adresu testowego w pakiecie JS i plikach DEX.

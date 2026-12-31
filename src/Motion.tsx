@@ -45,7 +45,13 @@ type Frame = {
 };
 
 // Preserve scroll position and component state on the outgoing screen until it fades.
-export function Scene({ id, rank, children, retainPrevious }: Frame) {
+export function Scene({
+  id,
+  rank,
+  children,
+  retainPrevious,
+  standby,
+}: Frame & { standby?: Frame }) {
   const reduced = useReducedMotion();
   const leaving = useLeaving();
   const current = { id, rank, children };
@@ -99,7 +105,9 @@ export function Scene({ id, rank, children, retainPrevious }: Frame) {
     return (
       <Animated.View
         key={frame.id}
-        renderToHardwareTextureAndroid={!!outgoing && !hidden && !reduced && frame.id !== "quiz"}
+        renderToHardwareTextureAndroid={
+          !!outgoing && !hidden && !reduced && frame.id !== "quiz"
+        }
         style={[
           StyleSheet.absoluteFill,
           hidden ? { opacity: 0 } : { opacity, transform: [{ translateX }] },
@@ -121,6 +129,10 @@ export function Scene({ id, rank, children, retainPrevious }: Frame) {
           : below
             ? [layer(below, true, true)]
             : []),
+        // A stable key preserves the study list's native scroll position and mounted cells.
+        ...(standby && standby.id !== outgoing?.id && standby.id !== id
+          ? [layer(standby, true, true)]
+          : []),
         layer(current, false),
       ]}
     </View>
