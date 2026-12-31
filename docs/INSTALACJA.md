@@ -1,15 +1,15 @@
 # Drive Ready na Androidzie
 
-Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline od pierwszego uruchomienia. Etap 1 zawiera aplikację i dane, a autorskie wyjaśnienia są zaplanowane na etap 2.
+Polska aplikacja na Androida do nauki teorii na prawo jazdy kat. B. Działa offline od pierwszego uruchomienia. Wersja 0.2.0 zawiera [autorskie wyjaśnienia i zastrzeżenia do pytań](WYJASNIENIA.md).
 
 ## Jak uruchomić wersję testową
 
-**Aktualizacja z 0.1.0 lub 0.1.1**. Zainstaluj lokalny APK 0.1.2 na poprzedniej wersji. Jeśli masz już pełną bazę, pomiń import. Odinstalowanie aplikacji usuwa dane.
+**Aktualizacja z 0.1.x** — zainstaluj lokalny APK 0.2.0 na poprzedniej wersji. Jeśli masz już pełną bazę, pomiń import. Odinstalowanie aplikacji usuwa dane.
 
 **Pierwsza instalacja**. Poniższe pliki powstają po [kompilacji](#jak-odtworzyć-kompilację). Nie ma ich w publicznym repozytorium.
 
-1. Skopiuj `dist/Drive-Ready-0.1.2-test.apk` na telefon z Androidem i otwórz plik. Jeśli Android poprosi o zgodę na instalację z tego źródła, zezwól dla używanego menedżera plików. Po instalacji możesz wyłączyć to uprawnienie.
-2. Możesz zacząć od razu. Wbudowany zestaw ma 378 pytań i wystarcza do uruchomienia egzaminu próbnego.
+1. Skopiuj `dist/Drive-Ready-0.2.0-test.apk` na telefon z Androidem i otwórz plik. Jeśli Android poprosi o zgodę na instalację z tego źródła, zezwól dla używanego menedżera plików. Po instalacji możesz wyłączyć to uprawnienie.
+2. Możesz zacząć od razu. APK zawiera treść i wyjaśnienia wszystkich 2135 pytań, a do 378 ma już komplet potrzebnych materiałów. Ten zestaw wystarcza do uruchomienia egzaminu próbnego.
 3. Aby ćwiczyć wszystkie 2135 pytań, skopiuj cały folder `dist/B` do katalogu Pobrane na telefonie. Nie rozpakowuj 64 plików ZIP. Na czas kopiowania i importu przygotuj około 8,5 GB wolnego miejsca.
 4. W Drive Ready wybierz **Baza → Wybierz folder B**. Wskaż podfolder B w Pobranych i potwierdź dostęp. Trzymaj aplikację na ekranie. Po przerwaniu importu wybierz ten sam folder, żeby dokończyć brakujące paczki.
 5. Kiedy zobaczysz **2135 / 2135**, możesz usunąć skopiowany folder B z Pobranych na telefonie. Wewnętrzna kopia pozostanie w aplikacji. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa również lokalne postępy.
@@ -19,11 +19,12 @@ Wersje testowe mają podpis testowy. Instalacja aktualizacji podpisanej tym samy
 ## Codzienna nauka
 
 - **Nauka** zawiera działy i wyszukiwarkę. Użyj strzałek lub przewijanej listy numerów. Zielony znacznik oznacza dobrą odpowiedź, czerwony pomyłkę. Przycisk ze strzałką w kółku pozwala spróbować ponownie. Dotknij „Pytanie … z …”, aby przejść do dowolnego pytania z listy. Zdjęcie można otworzyć na pełnym ekranie. Dotknięcie filmu uruchamia odtwarzanie, zatrzymuje je lub wznawia. Po zakończeniu dotknij filmu, żeby zobaczyć go jeszcze raz.
+- **Wyjaśnienia** zobaczysz pod odpowiedziami po dokonaniu wyboru. Dotknij dolnego wiersza karty, by rozwinąć przepis, wytyczne, źródło lub temat. Bursztynowy trójkąt wskazuje, że klucz albo opis sytuacji wymaga komentarza. Podczas egzaminu wskazówki są ukryte aż do omówienia.
 - **Egzamin próbny** losuje 32 pytania. Po zakończeniu dotknij odpowiedzi w podsumowaniu, żeby zobaczyć szczegóły. W powtórkach znajdziesz historię ostatnich 20 prób.
 - **Błędy** zachowują poprzednią pomyłkę także po poprawieniu odpowiedzi. Filtr „Tylko do poprawy” pokazuje pytania, które ostatnio rozwiązano błędnie.
 - **Zapisane** to niezależna lista. Użyj ikony zakładki w nagłówku pytania.
 - **Motyw** zmienisz na ekranie Start ikoną słońca lub księżyca. W zakładce Baza możesz też wybrać ustawienie systemowe.
-- **Baza** pokazuje, ile materiałów jest na urządzeniu. Wersja testowa 0.1.2 ma wyłączone pobieranie z GitHuba. Po publikacji materiałów docelowa aplikacja pozwoli wybrać **Baza → Pobierz pełną bazę** bez kopiowania folderu.
+- **Baza** pokazuje, ile materiałów jest na urządzeniu. Wersja testowa 0.2.0 ma wyłączone pobieranie z GitHuba. Po publikacji materiałów docelowa aplikacja pozwoli wybrać **Baza → Pobierz pełną bazę** bez kopiowania folderu.
 
 [Zrzuty ekranu](screens) · [Raport testów i ograniczenia](TESTY.md) · [Oficjalny katalog i zasady punktacji](https://www.gov.pl/web/infrastruktura/prawo-jazdy)
 
@@ -42,11 +43,15 @@ python tools/verify.py
 ./tools/build-test.ps1
 ```
 
-Skrypt importu wybiera kategorię B z arkusza „katalog”. Oryginały pozostają bez zmian. Pliki pośrednie znajdują się w `build/`, wynikowe w `dist/B/`. Etap 2 może dopisywać sprawdzone objaśnienia w `tools/explanations.json` pod kluczem `revision` pytania. Każdy wpis ma pola `body`, `source` i `date`. Zmiana treści, klucza lub materiału zmienia identyfikator wersji. Przepis zmieniony niezależnie od pytania wymaga oddzielnej kontroli.
+Skrypt importu wybiera kategorię B z arkusza „katalog”. Oryginały pozostają bez zmian. Pliki pośrednie znajdują się w `build/`, wynikowe w `dist/B/`. Skrypt dopasowuje objaśnienia z `tools/explanations.json` po polu `revision`. [Opis danych i kontroli](WYJASNIENIA.md). Zmiana treści, klucza lub materiału zmienia identyfikator wersji. Przepis zmieniony niezależnie od pytania wymaga oddzielnej kontroli.
 
 ## Dlaczego 3,89 GB
 
 W katalogu 072026 wszystkie 2135 pytań kategorii B pozostało w bazie. Dołączone materiały odwoływały się do 921 nazw filmów i 780 nazw zdjęć. Powtarzające się pliki o tej samej zawartości wystarczy przechowywać raz. Po połączeniu duplikatów jest 1670 plików. Filmy WMV są kodowane do MP4 (H.264, CRF 20), a zdjęcia do JPEG (jakość 95). To kompresja stratna. Oryginały pozostają dostępne do porównania w lokalnych archiwach źródłowych.
+
+Wersja testowa zajmuje około 103 MB w pliku APK. Skopiowanie go razem z folderem B wymaga przesłania około 3,99 GB. Po usunięciu kopii instalacyjnych aplikacja z pełną bazą zajmuje około 4 GB plus dane systemowe i postępy. Rozmiary podajemy w jednostkach dziesiętnych.
+
+W docelowym wariancie jedno polecenie pobierze pełną bazę do nauki offline. Pakiety można pobierać po kolei i wznowić pobieranie bez ponownego ściągania ukończonych paczek. Pozwala to też uniknąć przechowywania na telefonie drugiej kopii całego folderu B. [GitHub Releases ogranicza rozmiar pojedynczego pliku do mniej niż 2 GiB](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
 ## Aktualizacje po publikacji
 

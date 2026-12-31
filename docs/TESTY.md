@@ -1,4 +1,16 @@
-# Etap 1 · Testy Drive Ready
+# Testy Drive Ready
+
+## 0.2.0 na emulatorze Androida 14
+
+- Testowy APK ma 103 051 430 bajtów, numer kompilacji 4 i podpis testowy Androida zweryfikowany metodą v2. SHA-256 wynosi `5e51cbf2111c40861e4dcd03278a7dde961ab7e20fe9d49eac183de45806f325`.
+- Katalog w APK ma znacznik `2026-12-31T00:49:12.227109+00:00`. Folder B zawiera 64 paczki ZIP i indeks, łącznie 3 890 805 166 bajtów. Suma rozmiarów plików do przekazania wraz z APK to 3 993 856 596 bajtów. Po rozpakowaniu same multimedia zajmują 3 888 880 920 bajtów.
+- Kontrola typów oraz 9 testów automatycznych przeszły pomyślnie. Obejmują przypisywanie opisów do konkretnych wersji, brak objaśnienia po zmianie wersji, przypadki 599 i 10178 oraz zastrzeżenie przy pytaniu 10898.
+- `tools/verify.py` potwierdził 2135 dopasowań i sprawdził rozmiary, sumy SHA-256 oraz dekodowanie 1670 plików. W APK odnaleziono wszystkie 2135 identyfikatorów wersji, teksty objaśnień, wpisy źródłowe i daty opracowania. Paczka startowa jest zgodna z wygenerowanym plikiem. Indeksy w `src/bank.json` i `dist/B/bank.json` różnią się wyłącznie listą plików zestawu startowego.
+- Wykryto ponowne użycie starego pakietu JavaScript przez Gradle po zmianach ograniczonych do pliku JSON. Po zmianie konfiguracji kompilacja ponownie przygotowała pakiet. Skrypt porównuje znacznik czasu katalogu z faktyczną zawartością APK przed skopiowaniem pliku do `dist`.
+- Aktualizacja z 0.1.2 zachowała pełną bazę. W nauce sprawdzono poprawną odpowiedź na pytanie 599, błędną na 10178, kartę ostrzegawczą 10898 i rozwinięcie źródła. Widok przewija się do objaśnienia po odpowiedzi i po rozwinięciu źródła.
+- Przejście całej próby z 32 pominiętymi odpowiedziami dało 0/74. Podczas próby nie było podpowiedzi. Po zakończeniu w omówieniu pytania 941 wyświetliły się klucz i uzasadnienie. Wynik znalazł się w historii. Po ponownej instalacji na poprzedniej wersji w trybie samolotowym otwarto zapisane omówienie z wyjaśnieniem. Ekran Baza wskazał 2135 pytań i 2135 wyjaśnień. Odtworzono też film w pytaniu 99.
+- Systemowy powrót z działu Holowanie przywrócił tę samą pozycję przewijania. Animacja powrotna jest ustawiona na 112 ms, przejście do przodu na 155 ms. To czasy animacji. Nie mierzą opóźnienia obsługi dotyku ani liczby klatek na fizycznym telefonie.
+- Sprawdzenie dopasowania treści jest kontrolą techniczną. [Opis zakresu merytorycznego oraz zastrzeżeń](WYJASNIENIA.md). Publiczne pobieranie pozostaje wyłączone w wersji testowej.
 
 ## 0.1.2 na emulatorze Androida 14
 
@@ -46,4 +58,4 @@ W pytaniach 3759, 3761, 13560 i 13684 zestaw odpowiedzi jest typu A/B/C pomimo o
 
 `npm run typecheck` oraz siedem testów `npm test` zakończyły się powodzeniem. Zestaw obejmuje 200 losowań w dwóch bazach, progi 67 i 68, 74 punkty za komplet, formaty, brakujące pliki, archiwalne pytania i odrzucanie niepoprawnych danych. Próbne uruchomienie `tools/monitor.py --check` poprawnie wykryło arkusz i dwie części multimediów.
 
-Podział na 30 działów korzysta z reguł i ręcznych korekt. Wymaga dalszej kontroli treści oraz obrazów, zwłaszcza dla niejednoznacznych pytań. Test dekodowania nie zastępuje merytorycznej oceny sceny. Nie wykonano testu na fizycznym telefonie ani pełnego cyklu publikacji i pobierania przez GitHub. Autorskie wyjaśnienia pozostają do opracowania w etapie 2.
+Podział na 30 działów korzysta z reguł i ręcznych korekt. Wymaga dalszej kontroli treści oraz obrazów, zwłaszcza dla niejednoznacznych pytań. Test dekodowania nie zastępuje merytorycznej oceny sceny. Nie wykonano testu na fizycznym telefonie ani pełnego cyklu publikacji i pobierania przez GitHub. W 0.1.0 nie było jeszcze objaśnień.

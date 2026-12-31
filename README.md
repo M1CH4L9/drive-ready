@@ -8,12 +8,13 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 ## Android preview
 
-Version **0.1.2** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
+Version **0.2.0** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
 
 ## What you can do
 
 - **Study by topic.** Choose from 30 topics, from warning signs to first aid. See how many questions you have tried and how often your latest answers were correct.
 - **Move at your pace.** Use the arrows, jump to a number or search by question text. Checkmarks and crosses show which questions to revisit. Zoom in on photos and tap to play, pause and replay videos in study mode.
+- **See why.** Read an offline explanation after answering or during exam review. Expand the source and look for amber warnings on questions that need context.
 - **Take a mock exam.** Answer 32 questions in 25 minutes. Aim for 68 out of 74 points and review each answer after finishing.
 - **Review mistakes.** Practise just the questions you missed in one topic, check your previous answer or save a question for later.
 - **Choose a theme.** Use dark mode, switch to light or follow Android. Transitions respect the system setting for reduced motion.
@@ -31,7 +32,9 @@ Version **0.1.2** is a local test build. The public repository contains the app 
 
 ## Offline data
 
-The test APK includes 378 questions. The full category B set from catalogue 072026 contains 2,135 questions including the starter set. The current build imports 64 media packs from a local folder (3.89 GB). The planned public build will download them in the app and check for changes on startup. Verified answer explanations are in development.
+The test APK (103 MB) contains the text and explanations for all 2,135 category B questions in catalogue 072026. You can practise 378 immediately. Import the 64 media packs from the local B folder (3.89 GB) to unlock the entire set offline. If you already imported this catalogue, install the update over the previous version to keep your progress and media.
+
+Related questions can share the same reasoning. The explanations have not had an independent instructor or medical review. See [coverage, sources and caveats](docs/WYJASNIENIA.md) in Polish.
 
 Question source and scoring information come from the [Polish Ministry of Infrastructure](https://www.gov.pl/web/infrastruktura/prawo-jazdy). Topic icons are original illustrations based on [Polish traffic signs](https://eli.gov.pl/api/acts/DU/2019/2310/text.pdf#page=41). Drive Ready is an independent study aid.
 
