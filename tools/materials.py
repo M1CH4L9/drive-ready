@@ -140,6 +140,16 @@ def convert(name, entry):
     return filename
 
 
+def question_revision(q):
+    # Use the original media digest so re-encoding alone doesn't detach a note.
+    return digest(
+        json.dumps(
+            [q[k] for k in ("id", "text", "options", "key", "file", "points")],
+            ensure_ascii=False,
+        ).encode()
+    )
+
+
 def build(root):
     qs = read_catalog(next(root.glob("*.xlsx")))
     save(out / "raw.json", qs)
@@ -170,12 +180,7 @@ def build(root):
         archive.close()
     for q in qs:
         q["file"] = results.get(q["source"], "")
-        q["revision"] = digest(
-            json.dumps(
-                [q[k] for k in ("id", "text", "options", "key", "file", "points")],
-                ensure_ascii=False,
-            ).encode()
-        )
+        q["revision"] = question_revision(q)
     save(out / "converted.json", qs)
     print(len(qs), "questions", len(set(results.values())), "files")
 
