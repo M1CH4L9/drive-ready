@@ -8,7 +8,7 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 ## Android preview
 
-Version **0.2.0** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
+Version **0.3.0** is a local test build. The public repository contains the app and the tools for preparing the question bank. Public APK and media downloads are still pending. The app interface is in Polish.
 
 ## What you can do
 
@@ -18,6 +18,8 @@ Version **0.2.0** is a local test build. The public repository contains the app 
 - **Take a mock exam.** Answer 32 questions in 25 minutes. Aim for 68 out of 74 points and review each answer after finishing.
 - **Review mistakes.** Practise just the questions you missed in one topic, check your previous answer or save a question for later.
 - **Choose a theme.** Use dark mode, switch to light or follow Android. Transitions respect the system setting for reduced motion.
+- **Keep your progress.** Export a local backup of your bookmarks, latest answers, mistakes and recent exams.
+- **Update in the app.** The app checks GitHub Releases and verifies the APK before handing it to the Android installer.
 
 ## A look inside
 
@@ -32,7 +34,7 @@ Version **0.2.0** is a local test build. The public repository contains the app 
 
 ## Offline data
 
-The test APK (103 MB) contains the text and explanations for all 2,135 category B questions in catalogue 072026. You can practise 378 immediately. Import the 64 media packs from the local B folder (3.89 GB) to unlock the entire set offline. If you already imported this catalogue, install the update over the previous version to keep your progress and media.
+The test APK (103 MB) contains the text and explanations for all 2,135 category B questions in catalogue 072026. You can practise 378 immediately. Once the media release is live, tap **Pobierz pełną bazę** to download the 64 media packs (3.89 GB) in the background. Completed packs survive interruptions. A fresh install is limited to the starter set until publication. If you already imported this catalogue, install the update over the previous version to keep your progress and media.
 
 Related questions can share the same reasoning. The explanations have not had an independent instructor or medical review. See [coverage, sources and caveats](docs/WYJASNIENIA.md) in Polish.
 

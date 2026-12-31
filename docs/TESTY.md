@@ -1,5 +1,15 @@
 # Testy Drive Ready
 
+## 0.3.0 na emulatorze Androida 14
+
+- Końcowy APK `pl.driveready.app` ma numer kompilacji 5, rozmiar 103 088 494 bajtów i podpis testowy Androida v2. SHA-256 wynosi `860340695bdc636b95335be7585a856d3f1e25e3d99d928a764e206fd532e3e8`. Katalog ma znacznik `2026-12-31T00:49:12.227109+00:00`. Porównano starter z plikiem z kompilacji i sprawdzono obecność docelowego adresu GitHuba oraz brak adresu testowego w pakiecie JS i plikach DEX.
+- Kontrola typów, 12 testów TypeScript i dwa testy przygotowania wydania w Pythonie przeszły. Te ostatnie uruchamia się przez `python -m unittest discover -s tests -p test_publish.py`. Zastępują wywołania GitHuba atrapą i sprawdzają kolejność publikacji oraz odświeżanie daty bez ponownego wysyłania indeksu.
+- W oddzielnej instalacji QA z lokalnym serwerem pobrano 64 różne archiwa z `dist/B`. Po wstrzymaniu pobierania w 16. paczce kolejne żądanie dotyczyło jej ponownie. Żadna inna paczka nie powtórzyła się. W trakcie transferu otwarto pytanie 99, wrócono do nauki i przełączono aplikację w tło. Po powrocie dostępny był komplet 2135 pytań i 2135 wyjaśnień. Ponowna kontrola pobrała tylko metadane.
+- Druga część próby QA używała dwóch wariantów testowych tego samego kodu z kodami kompilacji 4 i 5. Po wykryciu aktualizacji w aplikacji, pobraniu APK, zgodzie na instalację z tego źródła i potwierdzeniu w instalatorze systemowym Android pokazał wersję 0.3.0. Wszystkie pytania pozostały na urządzeniu.
+- Osobno zaktualizowano właściwą instalację testową 0.2.0 w trybie samolotowym. Zachowała pełną bazę i wyniki. Zapisano kopię do pliku JSON, odczytano ją i przywrócono 2 zakładki, 41 wpisów odpowiedzi i jeden egzamin. Z ekranu Zapisane otwartego ze Startu przycisk systemowy wrócił na Start. Dział Stan kierowcy zachował pozycję na liście po powrocie z pytania i po zmianie zakładki.
+- Po optymalizacji listy i przejść wykonano cztery krótkie pomiary `dumpsys gfxinfo` na końcowym APK. Otwarto pytanie z przewiniętej listy, użyto przycisku Wstecz i przełączono zakładki w obie strony. Android oznaczył jako spóźnione kolejno 7/102, 6/105, 8/104 i 7/104 klatek. Wcześniejszy pojedynczy pomiar wyniósł 8/102. Wyniki na emulatorze z programową grafiką nie pozwalają stwierdzić, czy różnica będzie odczuwalna na telefonie.
+- Test lokalny nie obejmuje dostępności publicznych wydań, podpisu produkcyjnego, transferu przez serwery GitHuba ani działania harmonogramu na rzeczywistym runnerze. Przed udostępnieniem trzeba sprawdzić te elementy oraz płynność na fizycznym telefonie. Nie zmieniano materiałów ani treści objaśnień z 0.2.0. Nadal obowiązują [zastrzeżenia dotyczące kontroli merytorycznej](WYJASNIENIA.md).
+
 ## 0.2.0 na emulatorze Androida 14
 
 - Testowy APK ma 103 051 430 bajtów, numer kompilacji 4 i podpis testowy Androida zweryfikowany metodą v2. SHA-256 wynosi `5e51cbf2111c40861e4dcd03278a7dde961ab7e20fe9d49eac183de45806f325`.
