@@ -7,12 +7,16 @@ import {
   Attempt,
   Bank,
   checkBank,
-  bytes,
+  checkUpdate,
+  checkIndex,
+  planDownload,
+  Update,
   missing,
   sizeText,
   Picked,
 } from "./model";
 
+import * as Crypto from "expo-crypto";
 const native = requireNativeModule("DrivePacks");
 const db = SQLite.openDatabaseSync("learning-v1.db");
 db.execSync(`
@@ -101,7 +105,24 @@ export const starter = initial.questions.filter(
   (q) =>
     !q.file || Object.prototype.hasOwnProperty.call(embedded.starter, q.file),
 );
-export const url = process.env.EXPO_PUBLIC_BANK_URL || "";
+const releases = "https://github.com/M1CH4L9/drive-ready/releases/";
+const base = releases + "download/bank-v1/";
+export const version: number = native.version();
+export const canInstall = (): boolean => native.canInstall();
+export const pause = () => native.pause();
+export const metered = (): boolean => native.metered();
+export type Transfer = {
+  state: "idle" | "running" | "paused" | "done";
+  progress: number;
+  issue: string;
+};
+export function transfer(): Transfer {
+  return native.transfer();
+}
+export const clearTransfer = () => native.clearTransfer();
+export const openInstaller = (apk: Update): Promise<boolean> =>
+  native.openInstaller(JSON.stringify(apk));
+
 export type Library = { bank: Bank; full: boolean };
 export const active = (l: Library) => (l.full ? l.bank.questions : starter);
 export const local: Library = { bank: initial, full: false };
@@ -144,72 +165,92 @@ export async function boot(): Promise<Library> {
     await native.install("starter", JSON.stringify(embedded.starter));
   return local;
 }
-export async function remote(current: Library) {
-  if (!url.startsWith("https://github.com/")) return null;
+
+async function request(path: string, limit: number) {
   const abort = new AbortController(),
-    timer = setTimeout(() => abort.abort(), 25000);
+    timer = setTimeout(() => abort.abort(), 20000);
   try {
-    const response = await fetch(url + "?t=" + Date.now(), {
+    const res = await fetch(path + "?t=" + Date.now(), {
       signal: abort.signal,
     });
-    if (!response.ok) throw Error("Nie udało się sprawdzić aktualizacji.");
-    const next = checkBank(await response.json());
-    set("checked", Date.now());
-    set("source", next.checkedAt || next.created);
-    if (
-      current.full &&
-      Date.parse(next.created) <= Date.parse(current.bank.created)
-    )
-      return null;
-    return next;
+    if (res.status === 404) return null;
+    if (!res.ok || Number(res.headers.get("content-length")) > limit)
+      throw Error("Błąd serwera.");
+    const raw = await res.text();
+    if (!raw || raw.length > limit) throw Error("Nieprawidłowy rozmiar pliku.");
+    return raw;
   } finally {
     clearTimeout(timer);
   }
 }
-export async function install(
-  bank: Bank,
-  progress: (s: string) => void,
-  folder = false,
-): Promise<Library> {
-  checkBank(bank);
-  const have = await native.inventory();
-  const needed = missing(bank, have);
-  let localFiles: string[] = [];
-  if (folder) {
-    const access =
-      await FS.StorageAccessFramework.requestDirectoryPermissionsAsync();
-    if (!access.granted) throw Error("Anulowano wybór folderu.");
-    localFiles = await FS.StorageAccessFramework.readDirectoryAsync(
-      access.directoryUri,
+export async function release() {
+  const raw = await request(releases + "latest/download/update.json", 4096);
+  return raw ? checkUpdate(JSON.parse(raw), version) : null;
+}
+export async function remote(current: Library, manual: boolean) {
+  const raw = await request(base + "info.json", 4096);
+  if (!raw)
+    throw Error(
+      "Pakiet offline czeka na publikację. Obecne materiały są dostępne.",
     );
+  const info = JSON.parse(raw);
+  const newer = checkIndex(info, current.bank, current.full);
+  let next: Bank | null = null;
+  if (newer && (manual || current.full)) {
+    const content = await request(base + "bank.json", 16000000);
+    if (
+      !content ||
+      (await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        content,
+      )) !== info.sha256
+    )
+      throw Error("Indeks zmienił się w czasie pobierania. Spróbuj ponownie.");
+    next = checkBank(JSON.parse(content));
+    if (next.created !== info.created || next.tag !== "bank-v1")
+      throw Error("Niezgodna wersja katalogu.");
   }
-  const free = await FS.getFreeDiskStorageAsync();
-  const required =
-    needed
-      .flatMap((p) => Object.entries(p.files))
-      .reduce((acc, [name, n]) => acc + (have[name] === n ? 0 : n), 0) + 140e6;
-  if (free < required)
+  set("checked", Date.now());
+  set("source", info.checkedAt);
+  return next;
+}
+export async function beginBank(bank: Bank, wifi: boolean) {
+  const { required } = planDownload(bank, await native.inventory());
+  if ((await FS.getFreeDiskStorageAsync()) < required)
     throw Error("Zwolnij miejsce. Potrzeba ok. " + sizeText(required) + ".");
-  for (const [i, p] of needed.entries()) {
-    progress("Pakiet " + (i + 1) + " z " + needed.length);
-    const src = folder
-      ? localFiles.find((x) => decodeURIComponent(x).endsWith("/" + p.name))
-      : url.replace(
-          /\/download\/[^/]+\/bank.json$/,
-          "/download/" + bank.tag + "/" + p.name,
-        );
-    if (!src)
-      throw Error("Brakuje " + p.name + ". Wskaż folder B z kompletem plików.");
-    await native.install(src, JSON.stringify(p.files));
+  await native.begin(JSON.stringify({ kind: "bank", bank }), wifi);
+}
+export async function beginApk(apk: Update, wifi: boolean) {
+  if ((await FS.getFreeDiskStorageAsync()) < apk.size * 3)
+    throw Error("Za mało miejsca na aktualizację.");
+  await native.begin(JSON.stringify({ kind: "apk", apk }), wifi);
+}
+export async function complete(current: Library, busy: () => boolean) {
+  const task = JSON.parse(await native.completed());
+  if (busy()) return null;
+  if (task.kind === "apk") {
+    const apk = checkUpdate(task.apk, version);
+    if (apk) set("installer", apk);
+    return { apk };
   }
+  const bank = checkBank(task.bank);
+  if (
+    current.full &&
+    Date.parse(current.bank.created) > Date.parse(bank.created)
+  )
+    return {};
   if (missing(bank, await native.inventory()).length)
-    throw Error("Brakuje materiałów. Ponów pobieranie.");
+    throw Error("Niepełna baza.");
+  if (busy()) return null;
+  return { ready: activateVerified(bank) };
+}
+function activateVerified(bank: Bank): Library {
   activate(bank);
   const keep = Object.assign(
     {},
     embedded.starter,
     ...bank.packs.map((p) => p.files),
   );
-  await native.prune(JSON.stringify(keep)).catch(() => {});
+  void native.prune(JSON.stringify(keep)).catch(() => {});
   return { bank, full: true };
 }

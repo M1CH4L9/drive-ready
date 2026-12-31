@@ -166,3 +166,43 @@ export const clock = (secs: number) =>
   [Math.floor(secs / 60), secs % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
+
+export type Update = {
+  version: string;
+  code: number;
+  size: number;
+  sha256: string;
+};
+export function checkUpdate(u: Update, installed: number) {
+  if (
+    !/^\d+\.\d+\.\d+$/.test(u.version) ||
+    !Number.isSafeInteger(u.code) ||
+    u.code < 1 ||
+    !Number.isSafeInteger(u.size) ||
+    u.size <= 0 ||
+    u.size > 512000000 ||
+    !/^[a-f0-9]{64}$/.test(u.sha256)
+  )
+    throw Error("Nieprawidłowy opis aktualizacji.");
+  return u.code > installed ? u : null;
+}
+export function planDownload(bank: Bank, have: Record<string, number>) {
+  const packs = missing(bank, have);
+  const required = packs
+    .flatMap((p) => Object.entries(p.files))
+    .reduce((acc, [name, n]) => acc + (have[name] === n ? 0 : n), 0);
+  return { download: bytes(packs), required: required + 140e6 };
+}
+export function checkIndex(
+  info: { created: string; checkedAt: string; sha256: string },
+  current: Bank,
+  full: boolean,
+) {
+  if (
+    !Number.isFinite(Date.parse(info.created)) ||
+    !Number.isFinite(Date.parse(info.checkedAt)) ||
+    !/^[a-f0-9]{64}$/.test(info.sha256)
+  )
+    throw Error("Nieprawidłowy indeks.");
+  return !full || Date.parse(info.created) > Date.parse(current.created);
+}

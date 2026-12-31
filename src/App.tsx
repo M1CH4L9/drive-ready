@@ -19,7 +19,6 @@ import {
   ScrollView,
   TextInput,
   View,
-  AppState,
   Linking,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -44,6 +43,7 @@ import {
 import { Quiz, Results, Session } from "./Quiz";
 import { I, Icon, Btn, Logo, Landscape, Tap, T, Bar, Header } from "./ui";
 import * as db from "./data";
+import { useUpdates } from "./useUpdates";
 
 type Page =
   "Start" | "Nauka" | "Powtórki" | "Baza" | "Egzamin" | "Błędy" | "Zapisane";
@@ -197,7 +197,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const [message, note] = useState("");
   const [retry, again] = useState(0);
   const [fixedOnly, filter] = useState(false);
-  const canUpdate = useRef(false);
+
   const studyY = useRef(0);
   const current = lib || db.local;
   const bank = current.bank,
@@ -226,6 +226,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   );
   const inQuiz = useRef(false);
   inQuiz.current = !!session || !!result;
+  const updates = useUpdates(lib, library, inQuiz);
 
   function go(p: Page) {
     search("");
@@ -270,44 +271,12 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     const sub = BackHandler.addEventListener("hardwareBackPress", back);
     return () => sub.remove();
   });
-  async function update(from: db.Library, folder = false, auto = false) {
-    if (!canUpdate.current || inQuiz.current) return;
-    canUpdate.current = false;
-    try {
-      if (!auto) {
-        busy(folder ? "Wskaż folder B…" : "Sprawdzam aktualizacje…");
-        note("");
-      }
-      const next = folder ? db.initial : await db.remote(from);
-      if (!next) {
-        if (!auto) note("Masz najnowszą dostępną wersję.");
-        if (auto) refresh(db.stats());
-        return;
-      }
-      if (inQuiz.current) return;
-      busy("Sprawdzam pliki…");
-      const ready = await db.install(next, busy, folder);
-      library(ready);
-      refresh(db.stats());
-      note("Pełna baza jest gotowa do nauki offline.");
-    } catch (e) {
-      note(
-        (e instanceof Error ? e.message : "Błąd pobierania.").slice(0, 170) +
-          " Możesz spróbować ponownie.",
-      );
-    } finally {
-      canUpdate.current = true;
-      busy("");
-    }
-  }
   useEffect(() => {
     db.boot()
       .then((l) => {
         library(l);
         busy("");
-        canUpdate.current = true;
-        if (l.full && db.url) void update(l, false, true);
-        else if (db.url && !db.get("offeredBank", false)) {
+        if (!l.full && !db.get("offeredBank", false)) {
           db.set("offeredBank", true);
           show("Baza");
         }
@@ -317,18 +286,6 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         note("Nie udało się rozpakować materiałów. Sprawdź wolne miejsce.");
       });
   }, [retry]);
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      if (
-        state === "active" &&
-        lib?.full &&
-        db.url &&
-        Date.now() - db.get("checked", 0) > 6 * 3600000
-      )
-        void update(lib, false, true);
-    });
-    return () => sub.remove();
-  }, [lib]);
   function start(name: string, list: Question[], i = 0, resumable = true) {
     if (!list.length || progress) return;
     if (resumable) db.set("resume", { name, id: list[i].id });
@@ -514,14 +471,14 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             ? "Pełna baza offline"
             : "Zestaw startowy · " + all.length + " pytań"}
         </T>
-        {full && !!db.url && Date.now() - Date.parse(source) > 3 * 86400000 && (
+        {full && Date.now() - Date.parse(source) > 3 * 86400000 && (
           <T size={13} c={red}>
             Sprawdź aktualność bazy
           </T>
         )}
         {!full && (
           <T size={13} c={amber}>
-            {db.url ? "Pobierz" : "Zaimportuj"} komplet ·{" "}
+            {updates.running ? "Pobieranie" : "Pobierz komplet"} ·{" "}
             {bank.questions.length} pytań
           </T>
         )}
@@ -563,6 +520,118 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   );
   const pending = !!resume && !!find(resume.id);
 
+  const { running, paused, transfer, checking, app, installer, kind, wifi } =
+    updates;
+  const appCard = app && !running && (
+    <View style={[s.card, { backgroundColor: tinted }]}>
+      <View style={s.row}>
+        <I n="arrow-up-circle" c={green} />
+        <T w={2}>Drive Ready {app.version}</T>
+      </View>
+      <T w={0}>
+        {installer
+          ? "Instalator jest gotowy. Potwierdź instalację w Androidzie."
+          : "Pobierz " + sizeText(app.size) + " i potwierdź instalację w Androidzie."}
+      </T>
+      <Btn
+        title={installer ? "Zainstaluj" : "Aktualizuj aplikację"}
+        disabled={checking}
+        icon="download"
+        onPress={() => void updates.run("apk")}
+      />
+      {page === "Start" && !!updates.message && (
+        <T c={muted}>{updates.message}</T>
+      )}
+      {page === "Start" && wifi && (
+        <Tap onPress={() => go("Baza")}>
+          <T c={green}>Ustawienia pobierania</T>
+        </Tap>
+      )}
+    </View>
+  );
+  const downloadCard = (
+    <View style={s.card}>
+      <View style={s.row}>
+        <I
+          n={running ? "download-cloud" : full ? "check-circle" : "download"}
+          c={green}
+        />
+        <T size={19} w={2} style={s.flex}>
+          {running
+            ? kind === "apk"
+              ? "Aktualizacja aplikacji"
+              : "Pobieranie bazy"
+            : paused
+              ? "Pobieranie wstrzymane"
+              : full
+                ? "Pełna baza offline"
+                : "Pobierz wszystkie pytania"}
+        </T>
+      </View>
+      {running ? (
+        <>
+          <Bar progress={transfer.progress} />
+          <T c={muted}>
+            {Math.floor(transfer.progress * 100)}% · Możesz dalej się uczyć.
+          </T>
+          <Btn light icon="pause" title="Wstrzymaj" onPress={db.pause} />
+        </>
+      ) : (
+        <>
+          {!full && (
+            <T w={0}>
+              {bank.questions.length} pytań ze zdjęciami i filmami. Pobranie
+              całości zajmie ok. {sizeText(bytes(bank.packs))}. Później możesz
+              uczyć się bez internetu.
+            </T>
+          )}
+          {paused && (
+            <T c={muted}>
+              {transfer.issue && transfer.issue !== "Pobieranie wstrzymane."
+                ? transfer.issue
+                : kind === "bank"
+                  ? "Przy wznowieniu pominiemy gotowe paczki."
+                  : "Ponów pobieranie instalatora."}
+            </T>
+          )}
+          {!(paused && kind === "apk" && app) && (
+            <Btn
+              disabled={checking}
+              icon={full ? "refresh-cw" : "download"}
+              title={
+                checking
+                  ? "Sprawdzam…"
+                  : paused && kind === "bank"
+                    ? "Wznów pobieranie"
+                    : full
+                      ? "Sprawdź aktualizacje"
+                      : "Pobierz pełną bazę"
+              }
+              onPress={() => void updates.run("bank")}
+            />
+          )}
+          <Tap style={s.row} onPress={updates.setWifi}>
+            <I c={wifi ? green : muted} n={wifi ? "check-square" : "square"} />
+            <T size={14} style={s.flex}>
+              Pobieraj tylko przez Wi-Fi
+            </T>
+          </Tap>
+          {!full && (
+            <Tap onPress={() => go("Start")} style={s.center}>
+              <T size={14} c={green}>
+                Ucz się teraz · {all.length} pytań
+              </T>
+            </Tap>
+          )}
+        </>
+      )}
+      {!!updates.message && (
+        <T c={muted} w={0}>
+          {updates.message}
+        </T>
+      )}
+    </View>
+  );
   function home() {
     return (
       <>
@@ -598,6 +667,20 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             </View>
           </View>
         </View>
+        {appCard}
+        {(running || paused) && (
+          <Tap style={s.card} onPress={() => go("Baza")}>
+            <T w={2}>
+              {paused
+                ? "Wznów pobieranie"
+                : (kind === "bank" ? "Baza offline" : "Aktualizacja") +
+                  " · " +
+                  Math.floor(transfer.progress * 100) +
+                  "%"}
+            </T>
+            {running && <Bar progress={transfer.progress} />}
+          </Tap>
+        )}
         <Tap
           style={{
             borderRadius: 25,
@@ -810,23 +893,8 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     return (
       <>
         {heading("Baza pytań")}
-        {!!db.url && !full && (
-          <View style={s.card}>
-            <T size={20} w={2}>
-              Przygotuj naukę offline
-            </T>
-            <T w={0}>
-              Pobierz wszystkie pytania wraz z filmami i zdjęciami (
-              {sizeText(bytes(bank.packs))}). Najlepiej przez Wi-Fi.
-            </T>
-            <Btn
-              title="Pobierz pełną bazę"
-              icon="download"
-              onPress={() => update(current)}
-            />
-            <Btn light title="Później" onPress={() => go("Start")} />
-          </View>
-        )}
+        {appCard}
+        {downloadCard}
         <View style={s.card}>
           <View style={s.row}>
             <I n={dark ? "moon" : "sun"} size={18} />
@@ -875,31 +943,6 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           <T w={0} c={muted}>
             Pytania dostępne bez internetu
           </T>
-          {!full && (
-            <T w={0}>
-              Pełny pakiet ze zdjęciami i filmami zajmuje ok.{" "}
-              {sizeText(bytes(bank.packs))}.{" "}
-              {db.url
-                ? "Zalecamy pobieranie przez Wi-Fi."
-                : "Skopiuj folder B z paczkami ZIP do folderu Pobrane na telefonie. Wybierz folder B poniżej."}
-            </T>
-          )}
-          {!!db.url && full && (
-            <Btn
-              title="Sprawdź aktualizacje"
-              icon="download"
-              onPress={() => update(current)}
-            />
-          )}
-          {!full && (
-            <Btn
-              title="Wybierz folder B"
-              light={!!db.url}
-              icon="folder"
-              onPress={() => update(current, true)}
-            />
-          )}
-          {!!message && <T c={muted}>{message}</T>}
         </View>
         <View style={s.card}>
           <T w={2} size={17}>
@@ -909,7 +952,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             Pakiet z {date(bank.created)} ·{" "}
             {bank.tag === "local" ? "wersja testowa" : bank.tag}
           </T>
-          {db.url ? (
+          {db.get("checked", 0) ? (
             <>
               <T w={0}>Ostatnia kontrola źródła: {date(source)}</T>
               <T w={0}>
@@ -927,8 +970,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             </>
           ) : (
             <T w={0} c={muted}>
-              Katalog 072026. Aktualizacje internetowe będą dostępne po
-              publikacji na GitHubie.
+              Aktualność źródła nie została jeszcze potwierdzona.
             </T>
           )}
           <T w={0} c={muted}>

@@ -31,7 +31,10 @@ jobs:
         run: |
           mkdir -p build
           if gh release view "$BANK_TAG" >/dev/null 2>&1; then
-            gh release download "$BANK_TAG" -p bank.json -O build/previous.json
+            touch build/has-release
+            if gh release view "$BANK_TAG" --json assets --jq '.assets[].name' | grep -Fx bank.json; then
+              gh release download "$BANK_TAG" -p bank.json -O build/previous.json
+            fi
           fi
       - run: python tools/monitor.py
       - name: Udostępnij zweryfikowane paczki i indeks

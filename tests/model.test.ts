@@ -13,6 +13,9 @@ import {
   missing,
   bytes,
   quotas,
+  checkUpdate,
+  checkIndex,
+  planDownload,
 } from "../src/model";
 const bank = raw as unknown as Bank;
 const full = bank.questions;
@@ -170,4 +173,43 @@ test("specific diagrams and disputed answers keep their own notes", () => {
     !notes["ffb6a3b3d6a91e7895298d6363627b8907c19522feb55605ef94916f9a0e1d62"]
       .caution,
   );
+});
+
+test("update offers require a newer build and bounded metadata", () => {
+  const apk = {
+    code: 6,
+    version: "0.3.1",
+    size: 103000000,
+    sha256: "a".repeat(64),
+  };
+  assert.equal(checkUpdate(apk, 5), apk);
+  assert.equal(checkUpdate(apk, 6), null);
+  assert.equal(checkUpdate(apk, 7), null);
+  for (const patch of [
+    { size: 0 },
+    { size: 513e6 },
+    { version: "../dev" },
+    { code: 5.1 },
+    { sha256: "bad" },
+  ])
+    assert.throws(() => checkUpdate({ ...apk, ...patch }, 5));
+});
+test("daily metadata, interrupted downloads and space needed", () => {
+  const info = {
+    created: bank.created,
+    checkedAt: bank.created,
+    sha256: "a".repeat(64),
+  };
+  assert.equal(checkIndex(info, bank, true), false);
+  assert.equal(checkIndex(info, bank, false), true);
+  assert.throws(() => checkIndex({ ...info, created: "bad" }, bank, true));
+  const have = Object.assign({}, ...bank.packs.map((p) => p.files));
+  assert.equal(planDownload(bank, have).download, 0);
+  const pack = bank.packs[0];
+  const file = Object.keys(pack.files)[0];
+  delete have[file];
+  assert.deepEqual(planDownload(bank, have), {
+    required: pack.files[file] + 140e6,
+    download: bytes([pack]),
+  });
 });
