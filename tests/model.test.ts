@@ -1,3 +1,4 @@
+import { decodeBackup } from "../src/backup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import raw from "../src/bank.json";
@@ -212,4 +213,34 @@ test("daily metadata, interrupted downloads and space needed", () => {
     required: pack.files[file] + 140e6,
     download: bytes([pack]),
   });
+});
+
+test("backups restore only trusted question revisions and recalculate scores", () => {
+  const sample = draw(bank.questions);
+  const entry = {
+    revision: sample[0].revision,
+    choice: sample[0].key,
+    time: 123,
+  };
+  const payload = {
+    format: "drive-ready-v1",
+    bookmarks: [sample[0].id],
+    attempts: [entry],
+    resume: null,
+    exams: [
+      {
+        answers: sample.map((q) => ({ revision: q.revision, choice: q.key })),
+        time: 124,
+        points: 0,
+      },
+    ],
+  };
+  const restored = decodeBackup(JSON.stringify(payload), bank);
+  assert.equal(restored.exams[0].points, 74);
+  assert.equal(restored.attempts[0].q, sample[0]);
+  entry.revision = "f".repeat(64);
+  assert.equal(decodeBackup(JSON.stringify(payload), bank).skipped, 1);
+  entry.choice = "FAKE";
+  assert.throws(() => decodeBackup(JSON.stringify(payload), bank));
+  assert.throws(() => decodeBackup("{}", bank));
 });

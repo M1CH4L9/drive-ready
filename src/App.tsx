@@ -12,6 +12,7 @@ import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   ActivityIndicator,
   Modal,
   BackHandler,
@@ -198,7 +199,11 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const [retry, again] = useState(0);
   const [fixedOnly, filter] = useState(false);
 
-  const studyY = useRef(0);
+  const origin = useRef<Page>("Start");
+  const offsets = useRef<Partial<Record<Page, number>>>({});
+  const [backupMessage, backupNote] = useState("");
+  const [picking, setPicking] = useState(false);
+  const openBackup = useRef(false);
   const current = lib || db.local;
   const bank = current.bank,
     full = current.full;
@@ -208,7 +213,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const done = (qs: Question[]) =>
     qs.filter((q) => data.last.has(q.revision)).length;
   const count = useMemo(() => done(all), [all, data.last]);
-  const resume = resumeKey();
+  const resume = useMemo(resumeKey, [session, data, lib]);
   const saved = [...data.saved].map(find).filter((q): q is Question => !!q);
   const wrong = Array.from(data.errors.values())
     .map((a) => find(a.qid))
@@ -229,6 +234,8 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
   const updates = useUpdates(lib, library, inQuiz);
 
   function go(p: Page) {
+    if (p === "Błędy" || p === "Zapisane") origin.current = page;
+    if (query) offsets.current.Nauka = 0;
     search("");
     show(p);
   }
@@ -262,7 +269,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     } else if (result) {
       results(null);
       refreshLater();
-    } else if (page === "Błędy" || page === "Zapisane") go("Powtórki");
+    } else if (page === "Błędy" || page === "Zapisane") go(origin.current);
     else if (page !== "Start") go("Start");
     else return false;
     return true;
@@ -291,6 +298,88 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     if (resumable) db.set("resume", { name, id: list[i].id });
     quiz({ list, name, start: i, resume: resumable });
   }
+  // Reuse the parked topic list during back navigation and download progress ticks.
+  const topicCards = useMemo(
+    () =>
+      page === "Nauka"
+        ? topics
+            .filter((t) =>
+              t.name.toLowerCase().includes(query.toLowerCase().trim()),
+            )
+            .map((t) => {
+              const answered = done(t.list);
+              const mistakes = t.list.filter(
+                (q) => data.last.get(q.revision)?.correct === 0,
+              );
+              const percent = answered
+                ? Math.round((1 - mistakes.length / answered) * 100)
+                : null;
+              return (
+                <View key={t.name} style={[s.card, { padding: 0, gap: 0 }]}>
+                  <Tap
+                    onPress={() => start(t.name, t.list)}
+                    style={[s.row, { padding: 15 }]}
+                  >
+                    <View
+                      style={[
+                        s.center,
+                        {
+                          width: 55,
+                          height: 55,
+                          borderRadius: 16,
+                          backgroundColor: dark ? "#232F3E" : "#F1F4F7",
+                        },
+                      ]}
+                    >
+                      <TopicSign name={t.name} />
+                    </View>
+                    <View style={[s.flex, { gap: 8 }]}>
+                      <View style={s.between}>
+                        <T w={2} style={s.flex} size={16}>
+                          {t.name}
+                        </T>
+                        <T c={muted} size={13}>
+                          {Math.floor((answered * 100) / t.list.length)}%
+                        </T>
+                      </View>
+                      <Bar progress={answered / t.list.length} />
+                      <T c={muted} size={12}>
+                        {answered} / {t.list.length}
+                        {percent !== null
+                          ? "  ·  " + percent + "% poprawnych"
+                          : ""}
+                      </T>
+                    </View>
+                  </Tap>
+                  {mistakes.length > 0 && (
+                    <Tap
+                      onPress={() => start(t.name, mistakes, 0, false)}
+                      style={[
+                        s.row,
+                        {
+                          gap: 6,
+                          alignSelf: "flex-start",
+                          marginLeft: 82,
+                          marginBottom: 14,
+                          backgroundColor: danger,
+                          borderRadius: 16,
+                          paddingVertical: 7,
+                          paddingHorizontal: 12,
+                        },
+                      ]}
+                    >
+                      <I n="rotate-ccw" size={14} c={red} />
+                      <T c={red} w={2} size={13}>
+                        Do poprawy · {mistakes.length}
+                      </T>
+                    </Tap>
+                  )}
+                </View>
+              );
+            })
+        : null,
+    [page, topics, query, data.last, dark, s, muted, red, danger, progress],
+  );
   function resumeStudy() {
     const t = topics.find((t) => t.name === resume?.name);
     const list = t?.list || all;
@@ -458,7 +547,10 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
           padding: 13,
         },
       ]}
-      onPress={() => go("Baza")}
+      onPress={() => {
+        offsets.current.Baza = 0;
+        go("Baza");
+      }}
     >
       <I
         n={full ? "check-circle" : "download"}
@@ -531,7 +623,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       <T w={0}>
         {installer
           ? "Instalator jest gotowy. Potwierdź instalację w Androidzie."
-          : "Pobierz " + sizeText(app.size) + " i potwierdź instalację w Androidzie."}
+          : "Pobierz " +
+            sizeText(app.size) +
+            " i potwierdź instalację w Androidzie."}
       </T>
       <Btn
         title={installer ? "Zainstaluj" : "Aktualizuj aplikację"}
@@ -790,81 +884,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             icon="arrow-right"
           />
         )}
-        {topics
-          .filter((t) =>
-            t.name.toLowerCase().includes(query.toLowerCase().trim()),
-          )
-          .map((t) => {
-            const answered = done(t.list);
-            const mistakes = t.list.filter(
-              (q) => data.last.get(q.revision)?.correct === 0,
-            );
-            const percent = answered
-              ? Math.round((1 - mistakes.length / answered) * 100)
-              : null;
-            return (
-              <View key={t.name} style={[s.card, { padding: 0, gap: 0 }]}>
-                <Tap
-                  onPress={() => start(t.name, t.list)}
-                  style={[s.row, { padding: 15 }]}
-                >
-                  <View
-                    style={[
-                      s.center,
-                      {
-                        width: 55,
-                        height: 55,
-                        borderRadius: 16,
-                        backgroundColor: dark ? "#232F3E" : "#F1F4F7",
-                      },
-                    ]}
-                  >
-                    <TopicSign name={t.name} />
-                  </View>
-                  <View style={[s.flex, { gap: 8 }]}>
-                    <View style={s.between}>
-                      <T w={2} style={s.flex} size={16}>
-                        {t.name}
-                      </T>
-                      <T c={muted} size={13}>
-                        {Math.floor((answered * 100) / t.list.length)}%
-                      </T>
-                    </View>
-                    <Bar progress={answered / t.list.length} />
-                    <T c={muted} size={12}>
-                      {answered} / {t.list.length}
-                      {percent !== null
-                        ? "  ·  " + percent + "% poprawnych"
-                        : ""}
-                    </T>
-                  </View>
-                </Tap>
-                {mistakes.length > 0 && (
-                  <Tap
-                    onPress={() => start(t.name, mistakes, 0, false)}
-                    style={[
-                      s.row,
-                      {
-                        gap: 6,
-                        alignSelf: "flex-start",
-                        marginLeft: 82,
-                        marginBottom: 14,
-                        backgroundColor: danger,
-                        borderRadius: 16,
-                        paddingVertical: 7,
-                        paddingHorizontal: 12,
-                      },
-                    ]}
-                  >
-                    <I n="rotate-ccw" size={14} c={red} />
-                    <T c={red} w={2} size={13}>
-                      Do poprawy · {mistakes.length}
-                    </T>
-                  </Tap>
-                )}
-              </View>
-            );
-          })}
+        {topicCards}
         {!!query && (
           <>
             <T w={2}>Pasujące pytania ({match.length})</T>
@@ -888,6 +908,55 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         {!full && bankInfo}
       </>
     );
+  }
+  async function backup(restore: boolean) {
+    if (openBackup.current) return;
+    openBackup.current = true;
+    setPicking(true);
+    backupNote("");
+    try {
+      if (!restore) {
+        backupNote(await db.exportProgress());
+        return;
+      }
+      const saved = await db.importProgress(bank);
+      if (!saved) return;
+      const { bookmarks, exams, attempts, skipped } = saved.data;
+      Alert.alert(
+        "Przywrócić kopię?",
+        "Zastąpisz obecne postępy. Zakładki · " +
+          bookmarks.length +
+          "   Próby · " +
+          attempts.length +
+          "   Egzaminy · " +
+          exams.length +
+          (skipped ? "\nPominięte wpisy z innej wersji bazy · " + skipped : ""),
+        [
+          { text: "Anuluj", style: "cancel" },
+          {
+            text: "Przywróć",
+            onPress: () => {
+              try {
+                saved.apply();
+                refresh(db.stats());
+                backupNote("Przywrócono postępy.");
+              } catch {
+                backupNote("Nie udało się przywrócić kopii.");
+              }
+            },
+          },
+        ],
+      );
+    } catch {
+      backupNote(
+        restore
+          ? "Nie można odczytać kopii lub brak zgodnych wpisów. Postępy są bez zmian."
+          : "Nie udało się zapisać kopii. Sprawdź wolne miejsce.",
+      );
+    } finally {
+      setPicking(false);
+      openBackup.current = false;
+    }
   }
   function bankPage() {
     return (
@@ -983,6 +1052,35 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             oznacza zastrzeżenie do pytania lub odpowiedzi. Postępy zostają na
             urządzeniu.
           </T>
+        </View>
+        <View style={s.card}>
+          <View style={s.row}>
+            <I n="save" size={18} />
+            <T w={2}>Kopia postępów</T>
+          </View>
+          <T w={0} size={14} c={muted}>
+            Zapisz zakładki, ostatnie odpowiedzi, błędy i do 20 egzaminów w
+            jednym pliku. Filmy i zdjęcia pozostają w aplikacji.
+          </T>
+          <Btn
+            light
+            disabled={picking}
+            title="Zapisz kopię"
+            onPress={() => void backup(false)}
+            icon="upload"
+          />
+          <Btn
+            light
+            disabled={picking || running}
+            title="Przywróć z pliku"
+            onPress={() => void backup(true)}
+            icon="rotate-ccw"
+          />
+          {!!backupMessage && (
+            <T c={green} size={14}>
+              {backupMessage}
+            </T>
+          )}
         </View>
         <Tap
           style={s.card}
@@ -1096,16 +1194,14 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       {exam && <Header title="Egzamin próbny" back={back} />}
       <Scene id={page} rank={tabs.findIndex(([p]) => p === page)}>
         <ScrollView
-          contentOffset={
-            page === "Nauka" ? { x: 0, y: studyY.current } : undefined
-          }
-          onScroll={
-            page === "Nauka"
-              ? (e) => {
-                  studyY.current = e.nativeEvent.contentOffset.y;
-                }
-              : undefined
-          }
+          contentOffset={{ x: 0, y: offsets.current[page] || 0 }}
+          onScroll={(e) => {
+            if (!query)
+              offsets.current[page] = Math.max(
+                0,
+                e.nativeEvent.contentOffset.y,
+              );
+          }}
           scrollEventThrottle={32}
           contentContainerStyle={[s.pad, { paddingTop: 10 }]}
           keyboardShouldPersistTaps="handled"

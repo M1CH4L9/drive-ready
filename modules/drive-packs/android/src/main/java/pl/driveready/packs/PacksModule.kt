@@ -1,5 +1,8 @@
 package pl.driveready.packs
 
+import android.app.Activity
+import android.content.Intent
+import expo.modules.kotlin.Promise
 import android.content.Context
 import android.net.Uri
 import expo.modules.kotlin.modules.Module
@@ -67,7 +70,49 @@ internal class MediaStore(private val ctx: Context) {
 class PacksModule : Module() {
   private val ctx get() = requireNotNull(appContext.reactContext)
   private val store get() = MediaStore(ctx)
+  private var picker: Promise? = null
+  private val backupRequest = 5914
+
   override fun definition() = ModuleDefinition {
+    AsyncFunction("backupFile") { create: Boolean, promise: Promise ->
+      val activity = requireNotNull(appContext.currentActivity)
+      check(picker == null)
+      val intent = Intent(if (create) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+      if (create) intent.putExtra(Intent.EXTRA_TITLE, "Drive-Ready-" + System.currentTimeMillis() + ".json")
+      picker = promise
+      try {
+        activity.startActivityForResult(intent, backupRequest)
+      } catch (e: Exception) {
+        picker = null
+        promise.reject("PICKER", "Cannot open document picker", e)
+      }
+    }
+    OnActivityResult { _, result ->
+      if (result.requestCode == backupRequest) {
+        val uri = result.data?.data
+        picker?.resolve(if (result.resultCode == Activity.RESULT_OK && uri?.scheme == "content") uri.toString() else "")
+        picker = null
+      }
+    }
+    AsyncFunction("readBackup") { path: String ->
+      val input = requireNotNull(ctx.contentResolver.openInputStream(Uri.parse(path)))
+      input.bufferedReader().use { reader ->
+        val text = StringBuilder()
+        val buf = CharArray(16384)
+        while (true) {
+          val n = reader.read(buf)
+          if (n < 0) break
+          require(text.length + n <= 4000000)
+          text.append(buf, 0, n)
+        }
+        text.toString()
+      }
+    }
+    AsyncFunction("writeBackup") { path: String, data: String ->
+      require(data.length <= 4000000)
+      requireNotNull(ctx.contentResolver.openOutputStream(Uri.parse(path), "wt")).bufferedWriter().use { it.write(data) }
+    }
     Name("DrivePacks")
     AsyncFunction("install") { src: String, manifest: String -> store.install(src, JSONObject(manifest)) }
     Function("version") { installed(ctx).versionCode }
@@ -82,6 +127,16 @@ class PacksModule : Module() {
     AsyncFunction("clearTransfer") { TransferService.clear(ctx) }
     AsyncFunction("openInstaller") { metadata: String ->
       openInstaller(ctx, JSONObject(metadata))
+    }
+    AsyncFunction("cleanup") { keepInstaller: Boolean ->
+      if (TransferService.status(ctx)["state"] != "running") {
+        store.dir.listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+        File(ctx.filesDir, "updates/download.apk").delete()
+        if (!keepInstaller && TransferService.status(ctx)["state"] != "done") {
+          File(ctx.filesDir, "updates/Drive-Ready.apk").delete()
+        }
+      }
+      true
     }
     AsyncFunction("inventory") {
       val media = store

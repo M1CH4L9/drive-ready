@@ -31,7 +31,9 @@ export function useUpdates(
     prompt = useRef(false);
   const running = transfer.state === "running" || transfer.state === "done";
   const paused = transfer.state === "paused";
-  const app = installer || apk;
+  const latestInstaller =
+    installer && (!apk || installer.code >= apk.code) ? installer : null;
+  const app = latestInstaller || apk;
   function setWifi() {
     db.set("wifi", !wifi);
     changeWifi(!wifi);
@@ -63,8 +65,8 @@ export function useUpdates(
     check(true);
     if (!auto) note("");
     try {
-      if (action === "apk" && installer) {
-        await install(installer);
+      if (action === "apk" && latestInstaller) {
+        await install(latestInstaller);
         return;
       }
       if (action !== "apk") {
@@ -184,7 +186,7 @@ export function useUpdates(
     wifi,
     setWifi,
     app,
-    installer,
+    installer: latestInstaller,
     running,
     paused,
     kind,

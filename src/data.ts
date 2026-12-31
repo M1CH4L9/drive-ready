@@ -1,3 +1,4 @@
+import { Snapshot, decodeBackup } from "./backup";
 import * as SQLite from "expo-sqlite";
 import { requireNativeModule } from "expo-modules-core";
 import * as FS from "expo-file-system/legacy";
@@ -149,6 +150,8 @@ function activate(b: Bank) {
   });
 }
 export async function boot(): Promise<Library> {
+  const installer = get<Update | null>("installer", null);
+  await native.cleanup(!!installer && installer.code > version).catch(() => {});
   const current = readBank();
   if (
     current &&
@@ -253,4 +256,85 @@ function activateVerified(bank: Bank): Library {
   );
   void native.prune(JSON.stringify(keep)).catch(() => {});
   return { bank, full: true };
+}
+
+export async function exportProgress() {
+  const state = stats();
+  const attempts = db.getAllSync<{
+    revision: string;
+    time: number;
+    choice: string;
+  }>(`
+ SELECT revision,time,choice FROM attempts WHERE n IN (
+ SELECT MAX(n) FROM attempts GROUP BY revision UNION
+ SELECT MAX(n) FROM attempts WHERE correct=0 GROUP BY revision
+ ) ORDER BY n`);
+  const payload: Snapshot = {
+    format: "drive-ready-v1",
+    bookmarks: [...state.saved],
+    attempts,
+    exams: state.exams
+      .slice()
+      .reverse()
+      .map((e) => ({
+        time: e.time,
+        answers: history(e.id).map((a) => ({
+          revision: a.q.revision,
+          choice: a.choice,
+        })),
+      })),
+    resume: get("resume", null),
+  };
+  if (
+    !payload.resume &&
+    !payload.bookmarks.length &&
+    !attempts.length &&
+    !payload.exams.length
+  )
+    return "Nie masz jeszcze postępów do zapisania.";
+  const path = await native.backupFile(true);
+  if (!path) return "";
+  await native.writeBackup(path, JSON.stringify(payload));
+  return "Zapisano kopię postępów.";
+}
+export async function importProgress(bank: Bank) {
+  const path = await native.backupFile(false);
+  if (!path) return null;
+  const data = decodeBackup(await native.readBackup(path), bank);
+  return {
+    data,
+    apply: () =>
+      db.withTransactionSync(() => {
+        db.execSync(
+          "DELETE FROM saved; DELETE FROM attempts; DELETE FROM exams;",
+        );
+        const now = Date.now();
+        data.bookmarks.forEach((id, i) =>
+          db.runSync("INSERT INTO saved VALUES(?,?)", id, now - i),
+        );
+        const insert = db.prepareSync(
+          "INSERT INTO attempts(revision,qid,choice,correct,time,mode) VALUES(?,?,?,?,?,'restore')",
+        );
+        try {
+          for (const { q, choice, time } of data.attempts)
+            insert.executeSync(
+              q.revision,
+              q.id,
+              choice,
+              Number(choice === q.key),
+              time,
+            );
+        } finally {
+          insert.finalizeSync();
+        }
+        for (const e of data.exams)
+          db.runSync(
+            "INSERT INTO exams(time,score,answers) VALUES(?,?,?)",
+            e.time,
+            e.points,
+            JSON.stringify(e.answers),
+          );
+        set("resume", data.resume);
+      }),
+  };
 }

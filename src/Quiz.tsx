@@ -8,6 +8,8 @@ import {
   Image,
   Modal,
   Pressable,
+  Linking,
+  Alert,
   FlatList,
   TextInput,
 } from "react-native";
@@ -682,6 +684,34 @@ export function Quiz({
                     revealFor.current = q.revision;
                   }}
                 />
+              )}
+              {!exam && !q.archived && (
+                <Tap
+                  style={[s.row, s.center, { minHeight: 44 }]}
+                  onPress={() => {
+                    const title = encodeURIComponent(
+                      "Pytanie #" + q.id + " · " + q.topic,
+                    );
+                    const body = encodeURIComponent(
+                      "Wersja pytania " +
+                        q.revision +
+                        "\n\nCo wymaga sprawdzenia?\n",
+                    );
+                    void Linking.openURL(
+                      "https://github.com/M1CH4L9/drive-ready/issues/new?title=" +
+                        title +
+                        "&body=" +
+                        body,
+                    ).catch(() =>
+                      Alert.alert("Nie udało się otworzyć GitHuba."),
+                    );
+                  }}
+                >
+                  <I n="flag" c={muted} size={14} />
+                  <T c={muted} size={13}>
+                    Zgłoś błąd na GitHubie
+                  </T>
+                </Tap>
               )}
             </Reveal>
           )}

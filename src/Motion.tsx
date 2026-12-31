@@ -77,7 +77,7 @@ export function Scene({ id, rank, children, retainPrevious }: Frame) {
     }
     const anim = Animated.timing(progress, {
       toValue: 1,
-      duration: reverse ? 112 : 155,
+      duration: reverse ? 100 : 145,
       easing: ease,
       useNativeDriver: true,
     });
@@ -90,7 +90,7 @@ export function Scene({ id, rank, children, retainPrevious }: Frame) {
   function layer(frame: Frame, old: boolean, hidden = false) {
     const translateX = progress.interpolate({
       inputRange: [0, 1],
-      outputRange: old ? [0, -14 * dir] : [22 * dir, 0],
+      outputRange: old ? [0, -12 * dir] : [(reverse ? 10 : 20) * dir, 0],
     });
     const opacity = progress.interpolate({
       inputRange: [0, 0.7, 1],
@@ -99,6 +99,7 @@ export function Scene({ id, rank, children, retainPrevious }: Frame) {
     return (
       <Animated.View
         key={frame.id}
+        renderToHardwareTextureAndroid={!!outgoing && !hidden && !reduced && frame.id !== "quiz"}
         style={[
           StyleSheet.absoluteFill,
           hidden ? { opacity: 0 } : { opacity, transform: [{ translateX }] },
