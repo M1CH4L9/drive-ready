@@ -40,6 +40,8 @@ If you used a 0.3.x test build, save a progress backup before switching. The pub
 
 Version 1.0.0 includes 378 questions ready to practise immediately. Tap **Pobierz pełną bazę** to download the photos and videos for all 2,135 questions in the launch catalogue. The 64 packs total 3.89 GB. You can practise during the download, pause and resume. Once complete, the entire bank works offline. Later checks download only packs with missing or changed files.
 
+The app checks the [published bank](https://github.com/M1CH4L9/drive-ready/releases/tag/bank-v1) for updates. At launch, GitHub Actions could not reach the Ministry website. The daily job remains enabled, but new Ministry changes may take time to appear. Maintainers can [check and refresh the bank locally](docs/INSTALACJA.md#aktualizacje-po-publikacji).
+
 Related questions can share the same reasoning. The explanations have not had an independent instructor or medical review. See [coverage, sources and caveats](docs/WYJASNIENIA.md) in Polish.
 
 Question source and scoring information come from the [Polish Ministry of Infrastructure](https://www.gov.pl/web/infrastruktura/prawo-jazdy). The ministry's question bank is reused under its [reuse terms](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego) ([CC BY 3.0 PL](https://creativecommons.org/licenses/by/3.0/pl/)). The app selects Polish category B items, converts the data and media to JSON, MP4 and JPEG, and adds topic labels and explanations. Topic icons are original illustrations based on [Polish traffic signs](https://eli.gov.pl/api/acts/DU/2019/2310/text.pdf#page=41). Drive Ready is an independent study aid.

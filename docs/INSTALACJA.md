@@ -60,6 +60,17 @@ Jeden przycisk pobiera pełną bazę do nauki offline. Pakiety można pobierać 
 
 ## Aktualizacje po publikacji
 
+Telefon sprawdza ostatnie wydanie na GitHubie. Datę kontroli źródła aktualizuje wydawca. W dniu publikacji GitHub Actions nie zdołał połączyć się z gov.pl. Codzienne próby są włączone, ale do czasu przywrócenia łączności nowe zmiany ministerstwa wymagają kontroli z komputera wydawcy. Pobieranie już opublikowanych materiałów działa niezależnie od tej kontroli.
+
+### Awaryjna kontrola z Windows dla wydawcy
+
+Użyj aktualnej, sprawdzonej wersji repozytorium i Pythona 3.12 z zależnościami z `tools/requirements.txt`. Skrypt korzysta z lokalnego środowiska Codex, jeśli jest dostępne, lub z polecenia `python`. Wymaga też programu curl. Do publikacji potrzebny jest Git z logowaniem do GitHuba i prawem zapisu wydań w `M1CH4L9/drive-ready`. Nie uruchamiaj równolegle z publikacją z Actions.
+
+- `./tools/refresh-bank.ps1` sprawdza źródła i w razie zmian przygotowuje pełny zestaw w katalogu tymczasowym. Usuwa go po zakończeniu. Aby tylko odczytać arkusz i nagłówki, użyj `python tools/monitor.py --check`.
+- `./tools/refresh-bank.ps1 -Publish` wykonuje kontrolę i publikuje wynik w `bank-v1`. Przy zgodnym arkuszu, nagłówkach archiwów i plikach narzędzi odświeża tylko `info.json`. Jeśli źródła się zmieniły, pobiera i weryfikuje materiały, wysyła brakujące paczki, potem indeks i na końcu `info.json`. Zapewnij około 20 GB wolnego miejsca na dysku z katalogiem tymczasowym. Skrypt nie tworzy stałego zadania w Windows.
+
+### Harmonogram i publikacja z GitHub Actions
+
 1. Polecenie `python tools/monitor.py --check` pobiera aktualny arkusz i odczytuje nagłówki archiwów. Nie publikuje plików.
 2. Przed zmianą źródła sprawdź [warunki ponownego użycia](https://www.gov.pl/web/infrastruktura/ponowne-wykorzystanie-informacji-sektora-publicznego), pochodzenie poszczególnych materiałów, podpis APK i migrację postępów.
 3. W repozytorium docelowym ustaw zmienną Actions `ENABLE_BANK=true` i uruchom ręcznie przepływ [Baza pytań B](../.github/workflows/bank.yml). Wymaga uprawnienia do zapisu wydań. Tworzy publiczne wydanie `bank-v1` z danymi. Pełne przetworzenie pobiera oba archiwa. Potrzebne jest miejsce na około 9,54 GB wejścia i około 3,9 GB przekonwertowanych materiałów, z dodatkowym zapasem na narzędzia i pliki tymczasowe.

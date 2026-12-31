@@ -2,6 +2,9 @@
 
 ## 1.0.0 • Android
 
+- Zweryfikowano sumy kontrolne 68 plików obu publicznych wydań w API GitHuba. Bez logowania pobrano instalator, `update.json`, `info.json`, `bank.json` i jedną paczkę multimediów. Pobrany APK odpowiada podpisanemu plikowi lokalnemu. Pełny transfer 64 paczek przetestowano wcześniej na lokalnym serwerze w wersji QA.
+- GitHub Actions nie połączył się z gov.pl w [próbie publikacji](https://github.com/M1CH4L9/drive-ready/actions/runs/53034525179) ani w [diagnostyce czterech środowisk](https://github.com/M1CH4L9/drive-ready/actions/runs/53034927195). Lokalna kontrola potwierdziła zgodność arkusza i nagłówków obu archiwów. Po odświeżeniu `info.json` odczytano publiczną datę kontroli i potwierdzono niezmieniony skrót indeksu. Nowego katalogu ministerstwa jeszcze nie publikowano tą drogą.
+- Przeszło sześć testów skryptów publikacji (`python -m unittest discover -s tests -p "test_*.py"`). Cztery testy lokalnej ścieżki obejmują pomijanie identycznych danych, błąd wysyłania, przywracanie poprzedniej nazwy po symulowanym błędzie podmiany i odmowę podmiany APK.
 - Pierwsze wydanie publiczne ma identyfikator `pl.driveready.mobile`, kod kompilacji 1 i podpisy APK v2 i v3. Rozmiar to 103 173 873 bajty. SHA-256 instalatora wynosi `d2009036065bc5ee1945397d0eae8d34ae15e9cfd4115e712e15aa0f4e836dcd`.
 - Na emulatorze Androida 14 zainstalowano podpisany APK obok wersji testowej. W trybie samolotowym uruchomiono zestaw 378 pytań i przywrócono z kopii poprzedniej aplikacji 2 zakładki, 41 wpisów odpowiedzi i 1 egzamin.
 - Plik XLSX pobrany z ministerstwa miał tę samą sumę SHA-256 co katalog użyty do budowy. Sprawdzono rozmiary i sumy kontrolne plików we wszystkich 64 archiwach. Wersje pytań, objaśnienia, działy i wykaz materiałów w indeksie wydania są zgodne z danymi użytymi w kompilacji.
