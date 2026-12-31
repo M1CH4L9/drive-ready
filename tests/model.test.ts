@@ -108,3 +108,66 @@ test("reject invalid updates before activation", () => {
   assert.throws(() => checkBank({ ...bank, packs: bank.packs.slice(1) }));
   assert.throws(() => checkBank({ ...bank, questions: full.slice(0, 300) }));
 });
+
+test("explanations match the revision in the packaged bank, including the starter", () => {
+  const notes: Record<string, unknown> = require("../tools/explanations.json");
+  for (const q of full)
+    assert.deepEqual(q.explanation, notes[q.revision], "question " + q.id);
+  // New ministry questions may ship without a note, but never silently lose one from this edition.
+  assert.ok(Object.keys(notes).length >= 2135);
+  for (const note of Object.values(notes) as NonNullable<
+    Bank["questions"][number]["explanation"]
+  >[]) {
+    assert.ok(note.body.trim().length >= 45 && note.source.trim().length >= 5);
+    assert.ok(!/[\uFFFD]|TODO|FIXME/.test(note.body + note.source));
+    assert.ok(Number.isFinite(Date.parse(note.date)));
+  }
+  const changed = {
+    ...full[0],
+    revision: "a".repeat(64),
+    explanation: undefined,
+  };
+  assert.ok(checkBank({ ...bank, questions: [changed, ...full.slice(1)] }));
+  for (const change of [
+    { source: " " },
+    { body: "" },
+    { date: "bad" },
+    { caution: "false" },
+  ]) {
+    const bad = {
+      ...full[0],
+      explanation: { body: "x", source: "y", date: "2026-01-01", ...change },
+    };
+    assert.throws(() =>
+      checkBank({
+        ...bank,
+        questions: [bad as unknown as (typeof full)[number], ...full.slice(1)],
+      }),
+    );
+  }
+});
+
+test("specific diagrams and disputed answers keep their own notes", () => {
+  const notes: Record<
+    string,
+    NonNullable<Bank["questions"][number]["explanation"]>
+  > = require("../tools/explanations.json");
+  // These are revisions from catalogue 072026. Replacements can have different keys or imagery.
+  const stop =
+    notes["b66b2529002271c8c36dcac36ea269e203d2b3a578cb8a2562c303d34c922891"];
+  const turn =
+    notes["fdb1e62f5a5bd817df4e173b9279e61d21c29c848ee18ad2a5dd5eea34b1804c"];
+  assert.match(stop.body, /P-14/);
+  assert.match(stop.body, /P-12/);
+  assert.match(turn.body, /ciężar/);
+  assert.match(turn.body, /osobow/);
+  assert.equal(
+    notes["489d4f8fe7338f7b7567c182716537b3f335f98ef03712a9ea8b53bdbf0690d3"]
+      .caution,
+    true,
+  );
+  assert.ok(
+    !notes["ffb6a3b3d6a91e7895298d6363627b8907c19522feb55605ef94916f9a0e1d62"]
+      .caution,
+  );
+});

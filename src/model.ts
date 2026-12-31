@@ -8,7 +8,12 @@ export type Question = {
   topic: string;
   revision: string;
   archived?: boolean;
-  explanation?: { body: string; source: string; date: string };
+  explanation?: {
+    body: string;
+    source: string;
+    date: string;
+    caution?: boolean;
+  };
 };
 export type Pack = { name: string; files: Record<string, number> };
 export type Bank = {
@@ -114,12 +119,17 @@ export function checkBank(b: Bank) {
         b.topics.includes(q.topic) &&
         (!q.file || files.has(q.file)),
     );
-    if (q.explanation)
+    if (q.explanation !== undefined) {
+      const note = q.explanation;
       check(
-        [q.explanation.body, q.explanation.source, q.explanation.date].every(
-          (v) => !!v.trim(),
-        ),
+        !!note &&
+          [note.body, note.source, note.date].every(
+            (v) => typeof v === "string" && !!v.trim(),
+          ) &&
+          Number.isFinite(Date.parse(note.date)) &&
+          (note.caution === undefined || typeof note.caution === "boolean"),
       );
+    }
   }
   draw(b.questions);
   return b;

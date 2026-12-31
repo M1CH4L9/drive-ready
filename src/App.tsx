@@ -932,8 +932,14 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
             </T>
           )}
           <T w={0} c={muted}>
-            Wyjaśnienia są przygotowywane oddzielnie. Postępy są przechowywane
-            tylko na tym urządzeniu.
+            Wyjaśnienia offline · {all.filter((q) => q.explanation).length} z{" "}
+            {all.length}
+          </T>
+          <T w={0} c={muted}>
+            W nauce zobaczysz je po odpowiedzi, a na egzaminie w omówieniu
+            wyniku. Punktacja pochodzi z klucza ministerstwa. Bursztynowa karta
+            oznacza zastrzeżenie do pytania lub odpowiedzi. Postępy zostają na
+            urządzeniu.
           </T>
         </View>
         <Tap

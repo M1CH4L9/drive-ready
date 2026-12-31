@@ -145,23 +145,82 @@ function Movie({
     </View>
   );
 }
-export function Explanation({ q }: { q: Question }) {
-  const { s, info, soft, muted } = useTheme();
+function Explanation({ q, onExpand }: { q: Question; onExpand: () => void }) {
+  const { s, soft, muted, tinted, green, warm, amber } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const note = q.explanation;
+  if (!note)
+    return (
+      <T c={muted}>Wyjaśnienie do tej wersji pytania jest w przygotowaniu.</T>
+    );
+  const highlight = note.caution ? amber : green;
+  const legal = /\b(art\.|Kodeks|Warunki techniczne pojazdów)|§/.test(
+    note.source,
+  );
+  const label = legal
+    ? "Podstawa prawna"
+    : note.source.includes("Wytyczne")
+      ? "Wytyczne"
+      : /^(Pacjent\.gov\.pl|St John Ambulance|Ministerstwo|Państwowa|FDA|PKP)/.test(
+            note.source,
+          )
+        ? "Źródło"
+        : "Zakres tematyczny";
   return (
-    <View style={[s.card, { backgroundColor: info, borderColor: soft }]}>
+    <View
+      style={[
+        s.card,
+        {
+          backgroundColor: note.caution ? warm : tinted,
+          borderColor: soft,
+          paddingBottom: 8,
+        },
+      ]}
+    >
       <View style={s.row}>
-        <I n="info" size={18} />
-        <T w={2}>
-          {q.explanation ? "Dlaczego?" : "Wyjaśnienie w przygotowaniu"}
+        <I
+          n={note.caution ? "alert-triangle" : "book-open"}
+          size={18}
+          c={highlight}
+        />
+        <T w={2} c={highlight} style={s.flex}>
+          {note.caution
+            ? "Ważne zastrzeżenie"
+            : "Dlaczego „" + answerText(q.key) + "”?"}
         </T>
       </View>
-      {q.explanation && (
-        <>
-          <T w={0}>{q.explanation.body}</T>
-          <T c={muted} size={13}>
-            {q.explanation.source} · {q.explanation.date}
+      <T w={0} style={{ lineHeight: 22 }}>
+        {note.body}
+      </T>
+      <Tap
+        label={(expanded ? "Zwiń " : "Rozwiń ") + label.toLowerCase()}
+        onPress={() => {
+          if (!expanded) onExpand();
+          setExpanded((v) => !v);
+        }}
+        style={[
+          s.between,
+          { minHeight: 44, borderTopColor: soft, borderTopWidth: 1 },
+        ]}
+      >
+        <T c={highlight} size={14}>
+          {label}
+        </T>
+        <I
+          n={expanded ? "chevron-up" : "chevron-down"}
+          c={highlight}
+          size={18}
+        />
+      </Tap>
+      {expanded && (
+        <Reveal>
+          <T w={0} size={14}>
+            {note.source}
           </T>
-        </>
+          <T c={muted} size={12} style={{ marginTop: 8, marginBottom: 8 }}>
+            Opracowano {note.date.split("-").reverse().join(".")}
+          </T>
+        </Reveal>
       )}
     </View>
   );
@@ -183,6 +242,8 @@ export function Quiz({
     green,
     red,
     surface,
+    amber,
+    warm,
     selected,
     tinted,
     danger,
@@ -207,6 +268,13 @@ export function Quiz({
       Array.from(lastAttempts, ([revision, a]) => [revision, !!a.correct]),
     );
   });
+  // Scene keeps the outgoing question mounted during transitions. Its unmount must
+  // not clear the new question's scroll target.
+  const content = React.useMemo(
+    () => React.createRef<ScrollView>(),
+    [q.revision],
+  );
+  const revealFor = useRef<string | null>(null);
   const sessionChoices = useRef(new Map<string, string>());
   const reduced = useReducedMotion();
   const leaving = useLeaving();
@@ -214,6 +282,7 @@ export function Quiz({
     (n: number) => {
       if (exam || n === i || n < 0 || n >= list.length) return;
       const item = list[n];
+      revealFor.current = null;
       choose(sessionChoices.current.get(item.revision) ?? "");
       fail(false);
       index(n);
@@ -310,6 +379,7 @@ export function Quiz({
     if (!exam) {
       if (sessionChoices.current.has(q.revision)) return;
       remember(q, v);
+      revealFor.current = q.revision;
       sessionChoices.current.set(q.revision, v);
       setMarks((old) => new Map(old).set(q.revision, v === q.key));
     }
@@ -372,7 +442,16 @@ export function Quiz({
         <QuestionRail list={list} index={i} marks={marks} jump={jump} />
       )}
       <Scene id={q.revision} rank={i}>
-        <ScrollView contentContainerStyle={[s.pad, { gap: 12 }]}>
+        <ScrollView
+          ref={content}
+          contentContainerStyle={[s.pad, { gap: 12 }]}
+          onContentSizeChange={() => {
+            if (reveal && revealFor.current === q.revision) {
+              revealFor.current = null;
+              content.current?.scrollToEnd({ animated: !reduced });
+            }
+          }}
+        >
           {exam && <Bar progress={(i + 1) / list.length} />}
           {exam && (
             <View style={s.between}>
@@ -479,7 +558,16 @@ export function Quiz({
               const correct = reveal && q.key === v,
                 bad = reveal && marked === v && !correct,
                 chosen = marked === v;
-              const color = correct ? green : bad ? red : chosen ? ink : soft;
+              const caveat = correct && q.explanation?.caution;
+              const color = caveat
+                ? amber
+                : correct
+                  ? green
+                  : bad
+                    ? red
+                    : chosen
+                      ? ink
+                      : soft;
               return (
                 <Tap
                   dim={false}
@@ -501,7 +589,17 @@ export function Quiz({
                   ]}
                 >
                   {(correct || chosen) && (
-                    <Reveal fill={correct ? tinted : bad ? danger : selected} />
+                    <Reveal
+                      fill={
+                        caveat
+                          ? warm
+                          : correct
+                            ? tinted
+                            : bad
+                              ? danger
+                              : selected
+                      }
+                    />
                   )}
                   {!!q.options.length && (
                     <View
@@ -535,7 +633,13 @@ export function Quiz({
                   {(correct || bad) && (
                     <Reveal pop>
                       <I
-                        n={correct ? "check-circle" : "x-circle"}
+                        n={
+                          caveat
+                            ? "alert-triangle"
+                            : correct
+                              ? "check-circle"
+                              : "x-circle"
+                        }
                         c={color}
                         size={20}
                       />
@@ -547,15 +651,37 @@ export function Quiz({
           </View>
           {reveal && (
             <Reveal>
-              <T c={marked === q.key ? green : red} w={2}>
-                {marked === q.key
-                  ? "Dobra odpowiedź!"
-                  : "Twoja odpowiedź: " +
+              <T
+                c={
+                  q.explanation?.caution
+                    ? muted
+                    : marked === q.key
+                      ? green
+                      : red
+                }
+                w={2}
+              >
+                {q.explanation?.caution
+                  ? "Twój wybór · " +
                     answerText(marked) +
-                    "  ·  Poprawna: " +
-                    answerText(q.key)}
+                    "    Klucz · " +
+                    answerText(q.key)
+                  : marked === q.key
+                    ? "Dobra odpowiedź!"
+                    : "Twoja odpowiedź: " +
+                      answerText(marked) +
+                      "  ·  Poprawna: " +
+                      answerText(q.key)}
               </T>
-              {!exam && !q.archived && <Explanation q={q} />}
+              {!exam && !q.archived && (
+                <Explanation
+                  key={q.revision}
+                  q={q}
+                  onExpand={() => {
+                    revealFor.current = q.revision;
+                  }}
+                />
+              )}
             </Reveal>
           )}
           {failed && (
@@ -747,7 +873,7 @@ export function Results({
   back: () => void;
   review: (i: number) => void;
 }) {
-  const { s, mint, muted, red, green, panel } = useTheme();
+  const { s, mint, muted, red, green, panel, amber } = useTheme();
   const result = score(list);
   return (
     <View style={s.flex}>
@@ -786,6 +912,9 @@ export function Results({
                 {q.points} pkt
               </T>
             </View>
+            {q.explanation?.caution && (
+              <I n="alert-triangle" c={amber} size={18} />
+            )}
             <I n="chevron-right" />
           </Tap>
         ))}
