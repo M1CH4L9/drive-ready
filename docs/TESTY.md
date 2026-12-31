@@ -1,6 +1,13 @@
 # Testy Drive Ready
 
+## 1.0.2 • Android
+
+- Aktualizacja w trybie samolotowym przez instalator na emulatorze Androida 14 zachowała 2135 pytań i postępy z 1.0.1. Po szybkim przewinięciu do obu krawędzi i zmianie zakładek nagłówek Bazy wracał dokładnie na pozycję początkową we wszystkich trzech próbach.
+- Kompilacja, kontrola typów i 13 testów zakończone powodzeniem. SHA-256 podpisanego instalatora to `a73d3bf90b29f4868d81277ac1924efe884fda79a0c2ece7e42f516f3422786d`.
+
 ## 1.0.1 • Android
+
+- Pełne pobieranie z publicznego wydania GitHub na emulatorze zakończyło się wynikiem 2135 / 2135 pytań i 2135 wyjaśnień. Ręczna kontrola wykryła aktualną bazę. Po zamknięciu i ponownym otwarciu aplikacji w trybie samolotowym wszystkie pytania pozostały dostępne.
 
 - Aktualizacja podpisanego wydania 1.0.0 na emulatorze Androida 14 zachowała postępy. Instalator ma 103 173 873 bajty i SHA-256 `3e24541f6a3ef176dbccbc1323c805144110d8afff0d48c68ab0c3e42edaf444`.
 - Przy transferze z GitHub Releases licznik wzrósł z 378 do 419 przy 1% pobrania. Po pauzie i wymuszonym ponownym uruchomieniu aplikacja nadal widziała 520 pytań. Po wznowieniu liczba dostępnych pytań rosła dalej. Procent dotyczy bajtów w bieżącym transferze, więc te wartości mogą się różnić między urządzeniami.

@@ -38,7 +38,7 @@ If you used a 0.3.x test build, save a progress backup before switching. The pub
 
 ## Offline data
 
-Version 1.0.0 includes 378 questions ready to practise immediately. Tap **Pobierz pełną bazę** to download the photos and videos for all 2,135 questions in the launch catalogue. The 64 packs total 3.89 GB. You can practise during the download, pause and resume. Once complete, the entire bank works offline. Later checks download only packs with missing or changed files.
+Start with 378 questions. Tap **Pobierz pełną bazę** to download the photos and videos for all 2,135 questions in the launch catalogue. The 64 packs total 3.89 GB. Android downloads up to three packs at a time. More questions become available as their media passes verification. A study session or exam already in progress keeps its original questions. You can pause and resume, and later checks download only packs with missing or changed files.
 
 The app checks the [published bank](https://github.com/M1CH4L9/drive-ready/releases/tag/bank-v1) for updates. At launch, GitHub Actions could not reach the Ministry website. The daily job remains enabled, but new Ministry changes may take time to appear. Maintainers can [check and refresh the bank locally](docs/INSTALACJA.md#aktualizacje-po-publikacji).
 

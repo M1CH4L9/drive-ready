@@ -54,7 +54,16 @@ type Page =
 // Restore once per mount. Feeding throttled positions back during a fling rewinds it.
 function PageScroll({ initialY, ...props }: React.ComponentProps<typeof ScrollView> & { initialY: number }) {
   const offset = useRef({ x: 0, y: initialY });
-  return <ScrollView {...props} contentOffset={offset.current} overScrollMode="never" />;
+  return (
+    <ScrollView
+      {...props}
+      contentOffset={offset.current}
+      overScrollMode="never"
+      scrollEventThrottle={16}
+      onMomentumScrollEnd={props.onScroll}
+      onScrollEndDrag={props.onScroll}
+    />
+  );
 }
 const tabs: [Page, Icon][] = [
   ["Start", "home"],
@@ -1284,7 +1293,6 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                 e.nativeEvent.contentOffset.y,
               );
             }}
-            scrollEventThrottle={32}
             contentContainerStyle={[s.pad, { paddingTop: 10 }]}
             keyboardShouldPersistTaps="handled"
           >
