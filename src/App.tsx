@@ -60,7 +60,7 @@ import * as db from "./data";
 import { useUpdates } from "./useUpdates";
 
 type Page =
-  "Start" | "Nauka" | "Powtórki" | "Baza" | "Egzamin" | "Błędy" | "Zapisane";
+  "Start" | "Nauka" | "Powtórki" | "Baza" | "Settings" | "Account" | "Practice" | "About" | "Egzamin" | "Błędy" | "Zapisane";
 // Restore once per mount. Feeding throttled positions back during a fling rewinds it.
 function PageScroll({
   initialY,
@@ -82,7 +82,7 @@ const tabs: [Page, Icon][] = [
   ["Start", "home"],
   ["Nauka", "book-open"],
   ["Powtórki", "repeat"],
-  ["Baza", "database"],
+  ["Settings", "settings"],
 ];
 const date = (v: number | string) => new Date(v).toLocaleDateString("pl-PL");
 const resumeKey = () =>
@@ -306,7 +306,14 @@ function Main({
   inQuiz.current = !!session || !!result;
   const updates = useUpdates(lib, library, inQuiz);
 
+  const settingsLabel=lang==="en"?"Settings":"Ustawienia";
+  const detailTitles:Partial<Record<Page,string>>={Baza:lang==="en"?"Question bank":"Baza pytań",Account:lang==="en"?"Account":"Konto",Practice:lang==="en"?"Practice":"Nauka",About:lang==="en"?"Data and privacy":"Dane i prywatność"};
+  const detail=detailTitles[page];
+  const parent=useRef<Page>("Start");
   function go(p: Page) {
+    if(p===page)return;
+    if(detailTitles[p]){parent.current=page;offsets.current[p]=0;}
+    if(page==="Account"&&p!=="Account"&&!cloud.busy&&!cloud.expired)cloud.open("closed");
     if (p === "Błędy" || p === "Zapisane") origin.current = page;
     if (page === "Nauka") Keyboard.dismiss();
     show(p);
@@ -342,6 +349,7 @@ function Main({
       results(null);
       refreshLater();
     } else if (page === "Błędy" || page === "Zapisane") go(origin.current);
+    else if (detail) go(parent.current);
     else if (page !== "Start") go("Start");
     else return false;
     return true;
@@ -858,18 +866,6 @@ function Main({
             </T>
           </View>
           <View style={[s.row, { gap: 8 }]}>
-            <Tap
-              label={dark ? "Włącz jasny motyw" : "Włącz ciemny motyw"}
-              style={[
-                s.badge,
-                { backgroundColor: surface, borderWidth: 1, borderColor: soft },
-              ]}
-              onPress={() => {const theme=dark?"light":"dark";select(theme);cloud.editOptions({theme})}}
-            >
-              <Reveal pop key={mode}>
-                <I n={dark ? "sun" : "moon"} size={19} />
-              </Reveal>
-            </Tap>
             <View
               style={[
                 s.tag,
@@ -880,6 +876,9 @@ function Main({
                 Kat. B
               </T>
             </View>
+            <Tap label={lang==="en"?"My account":"Moje konto"} style={[s.center,{width:44,height:44,borderRadius:22,backgroundColor:cloud.account?tinted:surface,borderWidth:1,borderColor:soft}]} onPress={()=>go("Account")}>
+              {cloud.account?<T w={3} size={18} c={green}>{cloud.account.email.slice(0,1).toUpperCase()}</T>:<I n="user" size={21}/>}
+            </Tap>
           </View>
         </View>
         {appCard}
@@ -1092,13 +1091,25 @@ function Main({
       openBackup.current = false;
     }
   }
-  function bankPage() {
-    return (
-      <>
-        {heading("Baza pytań")}
-        {appCard}
-        <Account c={cloud} hasGuest={!!(resume||data.saved.size||data.last.size||data.exams.length)} online={online}/>
-        {downloadCard}
+  function settingsPage(){
+    const en=lang==="en";
+    const row=(target:Page,icon:Icon,name:string,subtitle:string)=>(
+      <Tap style={[s.row,{paddingVertical:12}]} onPress={()=>go(target)}>
+        <View style={[s.center,{width:40,height:40,borderRadius:14,backgroundColor:tinted}]}><I n={icon} c={green} size={20}/></View>
+        <View style={[s.flex,{gap:3}]}><T w={2} size={16}>{name}</T><T lines={1} c={muted} size={13}>{subtitle}</T></View>
+        <I n="chevron-right" c={muted} size={18}/>
+      </Tap>);
+    return <>
+      {heading(settingsLabel)}
+      <View style={[s.card,{paddingVertical:6,gap:0}]}>
+        {row("Account","user",en?"My account":"Moje konto",cloud.account?.email||(en?"Sign in or create an account":"Zaloguj się lub utwórz konto"))}
+        <View style={s.line}/>
+        {row("Practice","sliders",en?"Practice and reminders":"Nauka i przypomnienia",en?"Playback, feedback and schedule":"Filmy, dźwięki, wibracje i harmonogram")}
+        <View style={s.line}/>
+        {row("Baza","database",en?"Question bank and updates":"Baza pytań i aktualizacje",running?progress:app?"Drive Ready "+app.version:all.length+" / "+bank.questions.length+(en?" questions offline":" pytań offline"))}
+        <View style={s.line}/>
+        {row("About","shield",en?"Data and privacy":"Dane i prywatność",en?"Backups, privacy policy and sources":"Kopie postępów, polityka i źródła")}
+      </View>
         <View style={s.card}>
           <T w={2}>{lang === "en" ? "Language" : "Język aplikacji"}</T>
           <View style={s.row}>
@@ -1153,7 +1164,12 @@ function Main({
             ))}
           </View>
         </View>
-        <StudySettings key={preferencesVersion} onChange={cloud.editOptions} />
+      <T c={muted} size={13} style={{textAlign:"center"}}>Drive Ready · {config.expo.version}</T>
+      </>
+  }
+  function bankPage(){return <>
+      {appCard}
+      {downloadCard}
         <View style={s.card}>
           <View style={s.row}>
             <View style={[s.badge, { backgroundColor: tinted }]}>
@@ -1215,6 +1231,8 @@ function Main({
             oznacza zastrzeżenie do pytania lub odpowiedzi.
           </T>
         </View>
+      </>}
+  function aboutPage(){return (<>
         <View style={s.card}>
           <View style={s.row}>
             <I n="save" size={18} />
@@ -1367,6 +1385,12 @@ function Main({
       </View>,
     );
   }
+  if(detail)return scene(page,1,<View style={s.flex}>
+   <Header title={detail} back={back}/>
+   <PageScroll initialY={0} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.pad,{paddingTop:10}]}>
+   {page==="Baza"?bankPage():page==="About"?aboutPage():page==="Practice"?<StudySettings key={preferencesVersion} onChange={cloud.editOptions}/>:<Account c={cloud} hasGuest={!!(resume||data.saved.size||data.last.size||data.exams.length)} online={online}/>}
+   </PageScroll>
+  </View>);
   const exam = page === "Egzamin";
   return scene(
     exam ? page : "tabs",
@@ -1398,8 +1422,8 @@ function Main({
           >
             {page === "Start" ? (
               home()
-            ) : page === "Baza" ? (
-              bankPage()
+            ) : page === "Settings" ? (
+              settingsPage()
             ) : exam ? (
               <>
                 <View style={s.card}>
@@ -1491,7 +1515,7 @@ function Main({
                 c={p === page ? green : muted}
                 w={p === page ? 2 : 1}
               >
-                {p}
+                {p==="Settings"?settingsLabel:p}
               </T>
             </Tap>
           ))}

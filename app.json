@@ -3,7 +3,7 @@
     "name": "Drive Ready",
     "icon": "./assets/icon.png",
     "slug": "drive-ready",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "pl.driveready.mobile",
-      "versionCode": 8,
+      "versionCode": 9,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
