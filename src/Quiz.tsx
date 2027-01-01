@@ -197,32 +197,14 @@ function Explanation({ q, onExpand }: { q: Question; onExpand: () => void }) {
         </T>
       </View>
       <T w={0} style={{ lineHeight: 22 }}>
-        {en && !en.draft && !alternate ? en.text : note.body}
+        {en && !alternate ? en : note.body}
       </T>
       {en && (
-        <>
-          {en.draft && (
-            <T size={13} c={amber}>
-              Unverified machine translation. It may change the meaning. Refer
-              to the Polish original.
-            </T>
-          )}
-          {en.draft && alternate && <T w={0}>{en.text}</T>}
-          <Tap
-            onPress={() => toggle(!alternate)}
-            style={{ paddingVertical: 9 }}
-          >
-            <T w={2} c={highlight}>
-              {en.draft
-                ? alternate
-                  ? "Hide draft"
-                  : "Show English draft"
-                : alternate
-                  ? "Show English"
-                  : "Polish original"}
-            </T>
-          </Tap>
-        </>
+        <Tap onPress={() => toggle(!alternate)} style={{ paddingVertical: 9 }}>
+          <T w={2} c={highlight}>
+            {alternate ? "Show English" : "Polish original"}
+          </T>
+        </Tap>
       )}
       <Tap
         label={tr(expanded ? "Zwiń " : "Rozwiń ") + tr(label).toLowerCase()}

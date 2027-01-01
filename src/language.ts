@@ -8,7 +8,6 @@ export type Language = "pl" | "en";
 export const LanguageContext = createContext<Language>("pl");
 const dictionary: Record<string, string> = { ...strings, film: "video" };
 const rows: Record<string, (string | number)[]> = questions;
-const reviewedNoteCount = 415;
 export function translate(text: string): string {
   const key = text.trim().replace(/\s+/g, " ");
   if (Object.prototype.hasOwnProperty.call(dictionary, key))
@@ -55,9 +54,7 @@ export function questionText(q: Question, lang: Language, index = -1): string {
 }
 export function explanation(q: Question) {
   const id = rows[q.revision]?.at(-1);
-  return typeof id === "number"
-    ? { text: notes[id], draft: id >= reviewedNoteCount }
-    : null;
+  return typeof id === "number" ? notes[id] || null : null;
 }
 export function useLanguage() {
   const lang = useContext(LanguageContext);
