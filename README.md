@@ -2,7 +2,7 @@
 
 # Drive Ready
 
-Study for the Polish category B driving theory test on Android. Pick a topic, revisit mistakes, or sit a timed mock exam. Questions, photos, videos and progress stay on your phone. No ads or account required.
+Study for the Polish category B driving theory test on Android. Pick a topic, revisit mistakes, or sit a timed mock exam. Study offline as a guest or use an optional account to sync with [Drive Ready Web](https://drive-ready-web.vercel.app/). No ads or account required.
 
 [Instrukcja po polsku](docs/INSTALACJA.md) · [Test results and known limitations](docs/TESTY.md)
 
@@ -26,6 +26,7 @@ If you used a 0.3.x test build, save a progress backup before switching. The pub
 - **Choose a theme.** Choose Dark, Light, Cute or follow Android. Transitions respect the system setting for reduced motion.
 - **Personalise practice (1.2.0).** Enable video autoplay, answer sounds, vibration or auto-advance in the Bank tab. Mock exam timing and controls stay the same.
 - **Set a study reminder (1.2.0).** Pick weekdays and a local time. Reminders are optional and work offline. Android power management may delay them.
+- **Sync across devices.** Open Baza → Konto i synchronizacja. Sign in with an emailed code. Choose whether to merge guest progress. Guest history stays separate when you sign out. Preferences, downloads and reminders stay local. Vercel and Neon process email, session and study data for signed-in users. The app keeps the session credential in SecureStore. Delete cloud data from the same account panel.
 - **Keep your progress.** Export a local backup of your bookmarks, latest answers, mistakes and recent exams.
 - **Update in the app.** The app checks GitHub Releases and verifies the APK before handing it to the Android installer.
 

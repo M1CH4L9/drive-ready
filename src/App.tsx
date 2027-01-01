@@ -15,7 +15,10 @@ import config from "../app.json";
 import { TopicSign } from "./TopicSign";
 import { Privacy, StudySettings } from "./Settings";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
-import { useColorScheme } from "react-native";
+import { Account } from "./Account";
+import { useAccount } from "./useAccount";
+import { useNetworkState } from "expo-network";
+import { useColorScheme, AppState } from "react-native";
 import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -261,6 +264,15 @@ function Main({
   const current = lib || db.local;
   const bank = current.bank,
     full = current.full;
+  const network=useNetworkState();
+  const online=network.isConnected!==false&&network.isInternetReachable!==false;
+  const [foreground,setForeground]=useState(AppState.currentState==="active");
+  useEffect(()=>{
+    const listener=AppState.addEventListener("change",v=>setForeground(v==="active"));
+    return ()=>listener.remove();
+  },[]);
+  const cloud=useAccount(db.accountStore(bank,()=>refresh(db.stats())),lang==="en",!!lib&&online&&foreground);
+  useEffect(()=>db.watchProgress(cloud.changed),[cloud.account?.id]);
   const all = db.active(current);
   const byId = useMemo(() => new Map(all.map((q) => [q.id, q])), [all]);
   const find = (id: number) => byId.get(id);
@@ -1078,6 +1090,7 @@ function Main({
       <>
         {heading("Baza pytań")}
         {appCard}
+        <Account c={cloud} hasGuest={!!(resume||data.saved.size||data.last.size||data.exams.length)} online={online}/>
         {downloadCard}
         <View style={s.card}>
           <T w={2}>{lang === "en" ? "Language" : "Język aplikacji"}</T>
@@ -1192,8 +1205,7 @@ function Main({
           <T w={0} c={muted}>
             W nauce zobaczysz je po odpowiedzi, a na egzaminie w omówieniu
             wyniku. Punktacja pochodzi z klucza ministerstwa. Bursztynowa karta
-            oznacza zastrzeżenie do pytania lub odpowiedzi. Postępy zostają na
-            urządzeniu.
+            oznacza zastrzeżenie do pytania lub odpowiedzi.
           </T>
         </View>
         <View style={s.card}>
@@ -1214,11 +1226,12 @@ function Main({
           />
           <Btn
             light
-            disabled={picking || running}
+            disabled={picking || running || !!cloud.account}
             title="Przywróć z pliku"
             onPress={() => void backup(true)}
             icon="rotate-ccw"
           />
+          {cloud.account&&<T size={14} c={muted}>{lang==="en"?"Restore backups in guest mode.":"Kopię przywrócisz w trybie gościa."}</T>}
           {!!backupMessage && (
             <T c={green} size={14}>
               {backupMessage}

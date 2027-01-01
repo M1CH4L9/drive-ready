@@ -381,13 +381,13 @@ export function Privacy() {
           <>
             <T size={14} w={0} c={muted}>
               {en
-                ? "Your progress, bookmarks and settings stay on this device. Reminders run locally. Drive Ready has no accounts, ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
-                : "Postępy, zakładki i ustawienia zostają na urządzeniu. Przypomnienia działają lokalnie. Drive Ready nie ma kont, reklam ani analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
+                ? "Guest data, settings and reminders stay on your device. Optional sign-in uses Vercel and Neon to process email, session ID and study progress for syncing. Sessions last 30 days. Sign out or delete your cloud account in Account & sync. No ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
+                : "Dane gościa, ustawienia i przypomnienia są lokalne. Po zalogowaniu Vercel i Neon przetwarzają adres e-mail, identyfikator sesji i postępy w celu synchronizacji. Sesja trwa 30 dni. W sekcji Konto i synchronizacja możesz się wylogować lub usunąć konto i dane z serwera. Bez reklam i analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
             </T>
             <T size={14} w={0} c={muted}>
               {en
-                ? "Automatic update checks and downloads connect to GitHub, which receives technical data such as your IP address. Answers are not sent. Issue reports you submit on GitHub are public."
-                : "Automatyczne sprawdzanie aktualizacji i pobieranie plików łączy aplikację z GitHubem, który otrzymuje dane techniczne, m.in. adres IP. Aplikacja nie wysyła odpowiedzi. Zgłoszenia opublikowane przez Ciebie na GitHubie są publiczne."}
+                ? "Automatic update checks and downloads connect to GitHub, which receives technical data such as your IP address. GitHub does not receive your answers. Issue reports you submit on GitHub are public."
+                : "Automatyczne sprawdzanie aktualizacji i pobieranie plików łączy aplikację z GitHubem, który otrzymuje dane techniczne, m.in. adres IP. GitHub nie otrzymuje odpowiedzi. Zgłoszenia opublikowane przez Ciebie na GitHubie są publiczne."}
             </T>
             <Tap
               onPress={() =>

@@ -10,7 +10,7 @@ export type Snapshot = {
 };
 
 // Restore only references to trusted local questions. Never import question text, keys, SQL or URLs.
-export function decodeBackup(raw: string, bank: Bank) {
+export function decodeBackup(raw: string, bank: Bank, allowEmpty=false) {
   function check(value: boolean) {
     if (!value) throw Error("Nieprawidłowa kopia postępów.");
   }
@@ -80,6 +80,6 @@ export function decodeBackup(raw: string, bank: Bank) {
     bookmarks.length +
     b.exams.length -
     exams.length;
-  check(bookmarks.length + attempts.length + exams.length > 0 || !!resume);
+  check(allowEmpty || bookmarks.length + attempts.length + exams.length > 0 || !!resume);
   return { bookmarks, attempts, exams, resume, skipped };
 }

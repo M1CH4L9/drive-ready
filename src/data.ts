@@ -1,4 +1,7 @@
 import { Snapshot, decodeBackup } from "./backup";
+import type { Profile, StorageAdapter } from "./sync";
+import { change, snapshot } from "./sync";
+import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import * as SQLite from "expo-sqlite";
 import { requireNativeModule } from "expo-modules-core";
@@ -31,6 +34,23 @@ db.execSync(`
  CREATE INDEX IF NOT EXISTS by_question ON attempts(revision,n);
  CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY,time INTEGER,score INTEGER,answers TEXT);
 `);
+let notify: (() => void) | undefined;
+export function watchProgress(fn: () => void) {
+  notify = fn;
+  return () => {
+    notify = undefined;
+  };
+}
+function track(field: string, value: unknown) {
+  if (!get("signedIn", false)) return;
+  db.runSync(
+    "INSERT INTO sync_pending(field,payload,stamp) VALUES(?,?,?)",
+    field,
+    JSON.stringify(value),
+    Date.now(),
+  );
+  notify?.();
+}
 export function get<T>(key: string, fallback: T): T {
   const row = db.getFirstSync<{ v: string }>(
     "SELECT v FROM prefs WHERE k=?",
@@ -44,6 +64,7 @@ export function set(key: string, value: unknown) {
     key,
     JSON.stringify(value),
   );
+  if (key === "resume") track("resume", value);
 }
 export function stats() {
   const last = db.getAllSync<Attempt>(
@@ -70,27 +91,36 @@ export function stats() {
 export function toggle(id: number, saved: boolean) {
   if (saved) db.runSync("DELETE FROM saved WHERE id=?", id);
   else db.runSync("INSERT OR REPLACE INTO saved VALUES(?,?)", id, Date.now());
+  track("mark", { id, saved: !saved });
 }
 export function remember(q: Question, v: string, mode = "study") {
+  const time = Date.now();
   db.runSync(
     "INSERT INTO attempts(revision,qid,choice,correct,time,mode) VALUES(?,?,?,?,?,?)",
     q.revision,
     q.id,
     v,
     Number(v === q.key),
-    Date.now(),
+    time,
     mode,
   );
+  if (mode === "study")
+    track("attempt", { revision: q.revision, choice: v, time });
 }
 export function saveExam(list: Picked[], points: number) {
   db.withTransactionSync(() => {
+    const time = Date.now();
     for (const a of list) remember(a.q, a.choice, "exam");
     db.runSync(
       "INSERT INTO exams(time,score,answers) VALUES(?,?,?)",
-      Date.now(),
+      time,
       points,
       JSON.stringify(list),
     );
+    track("exam", {
+      time,
+      answers: list.map(({ q, choice }) => ({ revision: q.revision, choice })),
+    });
   });
 }
 export function history(id: number): Picked[] {
@@ -127,13 +157,16 @@ export const openInstaller = (apk: Update): Promise<boolean> =>
   native.openInstaller(JSON.stringify(apk));
 
 export type Library = { bank: Bank; full: boolean; ready?: Question[] };
-export const active = (l: Library) => (l.full ? l.bank.questions : l.ready || starter);
+export const active = (l: Library) =>
+  l.full ? l.bank.questions : l.ready || starter;
 export const local: Library = { bank: initial, full: false };
 // Keep the installed question revisions until activation of a fully downloaded update.
 export async function expand(current: Library): Promise<Library> {
   if (current.full) return current;
   const ready = playable(current.bank, await native.inventory());
-  return ready.length > active(current).length ? { ...current, ready } : current;
+  return ready.length > active(current).length
+    ? { ...current, ready }
+    : current;
 }
 // Chunk the JSON to keep each SQLite cursor row small as explanations grow.
 function readBank() {
@@ -268,7 +301,7 @@ function activateVerified(bank: Bank): Library {
   return { bank, full: true };
 }
 
-export async function exportProgress() {
+function capture() {
   const state = stats();
   const attempts = db.getAllSync<{
     revision: string;
@@ -295,62 +328,160 @@ export async function exportProgress() {
       })),
     resume: get("resume", null),
   };
+  return payload;
+}
+export async function exportProgress() {
+  const payload = capture();
   if (
     !payload.resume &&
     !payload.bookmarks.length &&
-    !attempts.length &&
+    !payload.attempts.length &&
     !payload.exams.length
   )
     return "Nie masz jeszcze postępów do zapisania.";
   if (Platform.OS === "ios")
-    return await native.exportBackup(JSON.stringify(payload)) ? "Zapisano kopię postępów." : "";
+    return (await native.exportBackup(JSON.stringify(payload)))
+      ? "Zapisano kopię postępów."
+      : "";
   const path = await native.backupFile(true);
   if (!path) return "";
   await native.writeBackup(path, JSON.stringify(payload));
   return "Zapisano kopię postępów.";
 }
 export async function importProgress(bank: Bank) {
-  const text = Platform.OS === "ios" ? await native.importBackup() : await readAndroidBackup();
+  const text =
+    Platform.OS === "ios"
+      ? await native.importBackup()
+      : await readAndroidBackup();
   if (!text) return null;
   const data = decodeBackup(text, bank);
   return {
     data,
     apply: () =>
       db.withTransactionSync(() => {
-        db.execSync(
-          "DELETE FROM saved; DELETE FROM attempts; DELETE FROM exams;",
-        );
-        const now = Date.now();
-        data.bookmarks.forEach((id, i) =>
-          db.runSync("INSERT INTO saved VALUES(?,?)", id, now - i),
-        );
-        const insert = db.prepareSync(
-          "INSERT INTO attempts(revision,qid,choice,correct,time,mode) VALUES(?,?,?,?,?,'restore')",
-        );
-        try {
-          for (const { q, choice, time } of data.attempts)
-            insert.executeSync(
-              q.revision,
-              q.id,
-              choice,
-              Number(choice === q.key),
-              time,
-            );
-        } finally {
-          insert.finalizeSync();
-        }
-        for (const e of data.exams)
-          db.runSync(
-            "INSERT INTO exams(time,score,answers) VALUES(?,?,?)",
-            e.time,
-            e.points,
-            JSON.stringify(e.answers),
-          );
-        set("resume", data.resume);
+        if (get("signedIn", false)) throw Error("guest only");
+        restore(data);
       }),
   };
+}
+function restore(data: ReturnType<typeof decodeBackup>) {
+  db.execSync("DELETE FROM saved; DELETE FROM attempts; DELETE FROM exams;");
+  const now = Date.now();
+  data.bookmarks.forEach((id, i) =>
+    db.runSync("INSERT INTO saved VALUES(?,?)", id, now - i),
+  );
+  const insert = db.prepareSync(
+    "INSERT INTO attempts(revision,qid,choice,correct,time,mode) VALUES(?,?,?,?,?,'restore')",
+  );
+  try {
+    for (const { q, choice, time } of data.attempts)
+      insert.executeSync(
+        q.revision,
+        q.id,
+        choice,
+        Number(choice === q.key),
+        time,
+      );
+  } finally {
+    insert.finalizeSync();
+  }
+  for (const e of data.exams)
+    db.runSync(
+      "INSERT INTO exams(time,score,answers) VALUES(?,?,?)",
+      e.time,
+      e.points,
+      JSON.stringify(e.answers),
+    );
+  set("resume", data.resume);
 }
 async function readAndroidBackup() {
   const path = await native.backupFile(false);
   return path ? await native.readBackup(path) : "";
+}
+
+// Preserve the complete guest history while a cloud profile is active.
+db.execSync(`
+ CREATE TABLE IF NOT EXISTS sync_pending(n INTEGER PRIMARY KEY, field TEXT, payload TEXT, stamp INTEGER);
+ CREATE TABLE IF NOT EXISTS guest_saved AS SELECT * FROM saved WHERE 0;
+ CREATE TABLE IF NOT EXISTS guest_attempts AS SELECT * FROM attempts WHERE 0;
+ CREATE TABLE IF NOT EXISTS guest_exams AS SELECT * FROM exams WHERE 0;
+`);
+export function accountStore(bank: Bank, redraw: () => void): StorageAdapter {
+  const key = "drive-ready-session";
+  return {
+    mobile: true,
+    bank: () => bank,
+    guest: capture,
+    token: () => SecureStore.getItemAsync(key),
+    setToken: (token) =>
+      token
+        ? SecureStore.setItemAsync(key, token)
+        : SecureStore.deleteItemAsync(key),
+    account() {
+      const account = get<Profile | null>("account", null);
+      if (!account) return null;
+      const pending = db.getAllSync<{
+        field: string;
+        payload: string;
+        stamp: number;
+      }>("SELECT * FROM sync_pending ORDER BY n");
+      if (!pending.length) return account;
+      const exams: Snapshot["exams"] = [],
+        attempts: Snapshot["attempts"] = [];
+      const marks = new Map(account.state.marks.map((m) => [m.id, m]));
+      let position = account.state.position;
+      for (const { field, payload, stamp } of pending) {
+        const x = JSON.parse(payload);
+        if (field === "mark")
+          marks.set(x.id, {
+            ...x,
+            at: Math.max(stamp, (marks.get(x.id)?.at || 0) + 1),
+          });
+        if (field === "resume")
+          position = { at: Math.max(stamp, position.at + 1), value: x };
+        if (field === "attempt") attempts.push(x);
+        if (field === "exam") {
+          exams.push(x);
+          for (const row of x.answers) attempts.push({ ...row, time: x.time });
+        }
+      }
+      return change(
+        {
+          ...account,
+          state: { ...account.state, marks: [...marks.values()], position },
+        },
+        { attempts, exams },
+        bank,
+      );
+    },
+    save(next, apply) {
+      db.withTransactionSync(() => {
+        const signed = get("signedIn", false);
+        if (!signed && next) {
+          db.execSync(`INSERT INTO guest_saved SELECT * FROM saved;
+     INSERT INTO guest_attempts SELECT * FROM attempts;
+     INSERT INTO guest_exams SELECT * FROM exams;`);
+          set("guestResume", get("resume", null));
+        }
+        set("signedIn", false);
+        if (!next && signed) {
+          db.execSync(`DELETE FROM attempts;DELETE FROM exams;DELETE FROM saved;
+     INSERT INTO attempts SELECT * FROM guest_attempts;
+     INSERT INTO exams SELECT * FROM guest_exams;
+     INSERT INTO saved SELECT * FROM guest_saved;
+     DELETE FROM guest_saved;DELETE FROM guest_attempts;DELETE FROM guest_exams;`);
+          set("resume", get("guestResume", null));
+          set("guestResume", null);
+        } else if (next && apply) {
+          const snap = snapshot(next.state);
+          snap.exams.reverse();
+          restore(decodeBackup(JSON.stringify(snap), bank, true));
+        }
+        db.execSync("DELETE FROM sync_pending");
+        set("account", next);
+        set("signedIn", !!next);
+      });
+      if (apply) redraw();
+    },
+  };
 }
