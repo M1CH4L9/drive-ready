@@ -38,3 +38,15 @@ test("dynamic labels and download actions", () => {
   );
   assert.equal(translate("Dlaczego „Nie”?"), "Why “No”?");
 });
+
+test("reviewed and draft explanations retain their status after indexes move", () => {
+  const { questions } = bank as unknown as Bank;
+  const firstAid = questions.filter((q) => q.topic === "Pierwsza pomoc");
+  assert.ok(firstAid.length > 0);
+  for (const q of firstAid) assert.equal(explanation(q)?.draft, false);
+  assert.equal(
+    questions.filter((q) => explanation(q)?.draft === false).length,
+    1709,
+  );
+  assert.ok(questions.some((q) => explanation(q)?.draft));
+});

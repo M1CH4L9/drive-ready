@@ -225,7 +225,7 @@
  ],
  "ef1a3fe39f6bc7f2c6dcd422e8aeb3043d06c0d1a459416bf56a1f31da1f8e82": [
   "In the presented situation, you are warned of an intersection with a major road. Does the plate under the sign indicate its actual route?",
-  288
+  691
  ],
  "cf1adb9bba6c0289532b0483cbbeee586570652ed617588e04a8e945c8b9245a": [
   "Are you warned in this situation of a level crossing with full barriers or half-barriers?",
@@ -705,7 +705,7 @@
  ],
  "9b061707ea0bedac47f86c892f1e94b0dc1e71695711c91376bc5d3a279f5335": [
   "You are driving a lorry of gross vehicle weight rating not exceeding 3.5 tonnes. Are you allowed in this situation to overtake the passenger car?",
-  282
+  682
  ],
  "396ee9ffafc591177e945b61830283a42361dd1f503b94740cff3cd4a2479206": [
   "Are you allowed to drive into the narrowed part of the road, if you do not force the oncoming vehicle to stop?",
@@ -805,7 +805,7 @@
  ],
  "8760f25a79564e684d97dfee4ad6d194f6abb28b5b39eb1ea735450d32133537": [
   "Are you obliged to have the left indicator permanently switched on when driving straight ahead due to passing of parked vehicles.",
-  283
+  683
  ],
  "6e369ee0718a8dd76504c85f7ba301d9504a15ed66924540b499e15c08aecefb": [
   "You intend to change the lane. Are you obliged in this situation to signal it earlier?",
@@ -817,7 +817,7 @@
  ],
  "3144d968503ce79534d468f707896021608e16e5f24ac5e9affc06a0ab7c6200": [
   "You intend to continue driving on the priority road. Should you use an indicator?",
-  293
+  698
  ],
  "cc29565e33ca7f018657da6c09777b77cdb7a74e9edd0e3da6583e2b149f8726": [
   "Are you allowed in this situation to resign from using an indicator?",
@@ -1048,14 +1048,14 @@
   "Until the medical rescue team arrives.",
   "For 15 minutes.",
   "Until the body of the injured person maintains proper temperature.",
-  682
+  282
  ],
  "691665f057dda871e09447f002287db1aedb7e5bfd922a33525eafe632475348": [
   "How long should you stabilize the head of a trauma patient manually?",
   "Until they start to move.",
   "Until it is taken over by a member of medical rescue team.",
   "Until you ascertain the motility of their legs.",
-  683
+  283
  ],
  "755fdfee6887ef46ed7ec30a4123f4e46e5cbb78985004f8ac74f3d2ad3c22f4": [
   "Are you allowed in this situation to use a warning sound signal?",
@@ -1255,7 +1255,7 @@
  ],
  "77823d921abf331c45f06fe2af499aada6a30f30620f5e2fdd49959701bb6d2c": [
   "You know that the emergency services will arrive to the scene of the accident soon. Should you persuade the perpetrator to take the injured person to the hospital?",
-  685
+  284
  ],
  "156f9c12af6bcd1e6bdd6520f4b21f81ee49d61bb686dfff6287a453f98ee0af": [
   "When calling the emergency number in this situation should you first of all state the place of the incident?",
@@ -1271,7 +1271,7 @@
  ],
  "979d2587aaebd36980509d5e7e0b9b5147b70d4578932c5ca7c5bdd0ccef2c27": [
   "Seeing people in a burning car, are you obliged to administer first aid to them and inform the fire brigade?",
-  394
+  279
  ],
  "79e5b4e2dce43ce2ef46c6986826e23da7e7aa74abb1e81b60dcfdc0187cfd4a": [
   "Are you allowed in this situation to stop your vehicle before the level crossing?",
@@ -1283,7 +1283,7 @@
  ],
  "de68f7c1824358681283003dde4f83f203af789e2cddc74688bc1917299876f2": [
   "In this situation, should you evacuate the injured person from the fuming car, bearing in mind your own safety?",
-  394
+  279
  ],
  "f49df81cf88c78463c7658140861dbd6b60bf3e2723d8444eeac7908e14bf992": [
   "When intending to drive left beyond the level crossing in this situation, can you continue driving?",
@@ -1327,7 +1327,7 @@
  ],
  "3dd67530531fe92cf429f522fd409f13ed660559fe2bc33a610a3bf40318e69a": [
   "In the presented situation, seeing the injured person with his head submerged in the water, should you  leave him unmoved for fear of injuring his spine?",
-  686
+  285
  ],
  "2945a15891576f368a09efe6151c5c62bb5e2f67bb9be2d0ebbbe1e96dec70d1": [
   "In the presented situation the engine will not start. Are you obliged to try to remove the vehicle from the track-way?",
@@ -1902,7 +1902,7 @@
  ],
  "f8d02bf202ae99e307d455d4c279d7cbd425faa6841050717c40dec88c1554a8": [
   "You intend to go straight ahead. Are you obliged to give way to the tram which is turning left?",
-  295
+  700
  ],
  "926fd97c89f15616f0b239ba53823f660e2852c495da1e48506881033a9d9e0f": [
   "You intend to turn left. Have you got priority over the oncoming vehicle going straight?",
@@ -1977,7 +1977,7 @@
  ],
  "ef6425e60b4b41dba48dd40f75d228eae4a159868695843228d6480b825e8fff": [
   "In the presented situation, can you resume driving only after the tram has moved off?",
-  281
+  396
  ],
  "a38030736e7c88a02564eb662c17aebb5bb00e81900e7ad5223ed0a35ef74ae0": [
   "Does the plate under this sign indicate the end of the road with dangerous bends?",
@@ -2001,7 +2001,7 @@
  ],
  "486be54309e93b9349b74c1e4f15a9e544e2f903a7e3841572b42afdfd8462a7": [
   "You intend to turn left. Do you have to yield the right of way to the vehicle approaching from the right?",
-  292
+  697
  ],
  "92f7e89109910d5c79a993cabe835b304cddd95d99fc12d6e74e6a7d04f35236": [
   "Can you continue overtaking in this situation?",
@@ -2072,7 +2072,7 @@
  ],
  "0e381c43ea3ed39a4e0723a1c43864514d44bc257d7cb6308806d40344338d90": [
   "Are you obliged to stop your vehicle before the last car of a tram?",
-  281
+  396
  ],
  "0ca61ee3b83c802b80a88a0f425d26d9e37dcac22a17a3f6f03b2ca57433b84a": [
   "Are you allowed to drive onto the solid line dividing the traffic lanes?",
@@ -2112,7 +2112,7 @@
  ],
  "490837b79db22f096789caeec5c0af8a780386d401a4858001f4677030c22846": [
   "You are turning left and the car driver intends to drive straight on. Do you have the right of way over him?",
-  290
+  695
  ],
  "9087eb35da571370856a438046a6713771f5924fac32a4b784349c667d4dc987": [
   "You intend to turn right. Do you have to yield the right of way to the vehicle approaching from the left?",
@@ -2292,7 +2292,7 @@
  ],
  "d299d338c03eb2c3086f4359813932faf6911dc5d341d4ba7c1473de374a7d75": [
   "Can you use the horn if the presented vehicle starts to change the lane while you are overtaking?",
-  285
+  686
  ],
  "31ae332994331bb81ae46cde330813ff8f7e1d8fd5a8e2780d62753505e08a48": [
   "Are you allowed in this situation to drive with the front fog lights on?",
@@ -2486,11 +2486,11 @@
  ],
  "57fb6aa452bdd0f4876a05e38438b1387006a58b6a8da139ca08c4f9671cfaa7": [
   "You intend to drive straight on. Do you have the right of way over the vehicle approaching from the right?",
-  292
+  697
  ],
  "7f175a26a3b07482b9e9a3ca14f626711e2d8568f99820e619a68701785dc10a": [
   "Are you obliged in this situation to give way to the tram whose driver signals the intention to turn left?",
-  295
+  700
  ],
  "710fb4937e760f07d0961ea3b0624a30bf7d72d9ed79128dc3734249eaf2f4b2": [
   "What might be the result of too weak pressure on the brake pedal of a passenger car?",
@@ -2977,14 +2977,14 @@
   "any person who could have given them first aid without endangering their own or others' safety.",
   "only on a doctor.",
   "only on a road accident participant.",
-  395
+  280
  ],
  "6ca31a3d8f4542fd95a652426077f320bb7920c99401780b4840f0ce074bdb1a": [
   "The car accident casualty who is in the vehicle should be:",
   "evacuated from the vehicle - in all cases.",
   "evacuated  from the vehicle - in case of stating a cardiac arrest in them.",
   "always left in the vehicle - till the coming of a doctor.",
-  688
+  286
  ],
  "cf677523490cf0baafaa9d3178e5fb7c88412bdfeade5059aef2abc244e0ab77": [
   "You are a car accident participant. Which of the listed pieces of information should you give when calling the emergency number?",
@@ -2998,7 +2998,7 @@
   "Push the person to the ground and put out the fire by covering them with a jacket, blanket or a coat.",
   "Wait for the coming of the fire brigade.",
   "Put out the fire using an extinguisher.",
-  689
+  287
  ],
  "a1dd1cddf77e625e1d209d077c562a8e7bbcf894bc19ee914186f0476c2a46de": [
   "Which of the listed emergencies makes it impossible to use a passenger car in road traffic?",
@@ -3028,7 +3028,7 @@
  ],
  "f6fd6c656ed127399d3200981ff6c67b1487c4554b648ea94427a86480d1d972": [
   "Is the number 112 an all-Poland emergency number for all emergency services?",
-  396
+  281
  ],
  "7e26e4d407939b9cb01cdc9c7370ffb357cc5d5fd4722d6c8740ebffb1cee17d": [
   "In this situation, can you enter the intersection in order to go straight?",
@@ -3331,7 +3331,7 @@
  ],
  "675015c2f337372f7893888b3d8cff14a4dace58c6dabf5e5fe42b2292934e45": [
   "If you go straight at this intersection, do you have the right of way over a vehicle approaching from the left?",
-  291
+  696
  ],
  "97fbf1318b99c824402a1daf159b0b9c36ef890b5d92498c478ed7eb0736bb89": [
   "If you turn right, do you have the right of way over a vehicle approaching from the opposite direction?",
@@ -3351,7 +3351,7 @@
  ],
  "8a04c3cfce34b52641bd8aaf6ccf3b50e3fd9b89f4da5df76bded4f3ead6f75a": [
   "If you go straight, do you have the right of way over a vehicle approaching from the left?",
-  291
+  696
  ],
  "e5236775df554e8266d6c41cc0fa3d6df052afc7cee875bf13c6e7ea3bac7563": [
   "If you turn left, do you have the right of way over a vehicle approaching from the opposite direction?",
@@ -3415,7 +3415,7 @@
  ],
  "19bff2c00cd9de4b420c5cefbf882264fdee48333dfaee81a1059354897f2e41": [
   "Intending to turn right in this situation, do you have the right of way over the pedestrian?",
-  294
+  699
  ],
  "c3070f22edf4e22d8d28df854be38e02b73818e24ef6944810c19ede291d2f49": [
   "In this situation, are you obliged to stop in front of the intersection?",
@@ -3611,7 +3611,7 @@
  ],
  "50b60f5cdf31ae0b779f643422e9981ed64f19394031b93426f3b6961ced6b20": [
   "In this situation, can you bypass the car in front of you?",
-  280
+  395
  ],
  "bd2f2ac1b25efd27bbd677207b0ad753560b751196f0e21befe0d2de748d8375": [
   "Can you use daytime lights while driving after dusk on a well-lit road?",
@@ -3679,7 +3679,7 @@
  ],
  "0e0bc71929de1a697a23c92a5894983ff8bce30394c0f8d5b550ac6967d48cd2": [
   "In this situation, before you overtake the cyclist, are you obliged to sound the horn?",
-  285
+  686
  ],
  "efe8267bdf32a05a20cc53da1294e10a3149c0ee5748877c24d0bad593d7757b": [
   "In this situation, when entering the property, are you obliged to give the right of way to the pedestrian?",
@@ -3775,7 +3775,7 @@
  ],
  "69ae669fc4b06cff780a16ac5df9fbf4bb1766fd53e5c7edc50b9363b80563e4": [
   "Can the person riding the bicycle overtake the slowly-moving vehicles on their right?",
-  284
+  685
  ],
  "b00e14646042dd888b057057098c5de216acaead15a1760ca37680451401a0dd": [
   "In this situation, can you overtake the cyclist if you keep to the distance of 0.5 m?",
@@ -3859,7 +3859,7 @@
  ],
  "091c52e0fe6441e6384b905b6dbd47396e5f86b7448ed8ee7293b7097abd70bd": [
   "If you're involved in a car accident in which there are injured parties, are you obliged to call the emergency service and provide the necessary assistance to the victims?",
-  691
+  288
  ],
  "4d09bbf4af74d6d777bb398b1fb80659dd6f44e9704c0b7e5ada16bd9b1bf654": [
   "If you're involved in a car accident, are you obliged to provide your personal details at the request of the second party involved in the same accident?",
@@ -3879,11 +3879,11 @@
  ],
  "1c5dcccba0a76b2dd3b9657fcf53572747180dbb4153748c2670f83f0e9daeb6": [
   "In the situation that you see here, while you park a broken-down car on the road outside a built-up area, are you obliged to place a warning triangle behind it at a distance of 150 m?",
-  279
+  394
  ],
  "4991de57e37144491276bbe4c275c506e2d63435029398c6e82459e5f6356e76": [
   "If you park a broken-down car outside a built-up area, are you obliged to place a warning triangle immediately behind the car or on it?",
-  279
+  394
  ],
  "2dc57e992deb26b9dd91c959b4749ddffde986d4e7c234533ac8e06e8ee0bd4e": [
   "While parking a broken-down car on a paved road outside a built-up area, do you have to leave the low-beam lights on?",
@@ -4546,7 +4546,7 @@
   "Failure to provide any aid.",
   "An unprofessional rescue action.",
   "Any unprofessional and incorrectly performed rescue action.",
-  395
+  280
  ],
  "c128cb4957bf5d2b5079d1c6c8d91dfaf532845dae9c64f19ce7dbc2e01777dd": [
   "What is the most relevant information for paramedics when indicating the location of the road accident?",
@@ -4567,7 +4567,7 @@
   "997",
   "998",
   "999",
-  396
+  281
  ],
  "eab1fb7ac726b0de141dc1aa35baebcec7f9cc17226cd0984c772b9e9117c254": [
   "Which of the following actions apply to drivers involved in a motor vehicle accident in which there are fatalities or victims?",
@@ -4595,7 +4595,7 @@
   "Apply a cotton dressing.",
   "Immobilize two adjacent joints.",
   "Immediately stretch the limb vigorously.",
-  694
+  289
  ],
  "0440ec7602b2a74eb78416516bfa78ac8405521c8d25c4d58480168ccfb0300a": [
   "What should you use as a dressing of severely-bleeding wounds?",
@@ -4609,7 +4609,7 @@
   "Because it provides the victim with the greatest comfort while waiting for the ambulance.",
   "Because it protects against injuries of the neck section of the spine.",
   "Because it prevents any blocking of the respiratory tract and choking.",
-  695
+  290
  ],
  "4185039654e3c848b4b7aca390680180f2a804ffbf407f509b500672cf37d7f0": [
   "Which of the following actions apply to drivers involved in a motor vehicle accident in which there are no fatalities or victims?",
@@ -4755,7 +4755,7 @@
  ],
  "ffe2332be308d1f2c23880457f27d39ff44fa92a30baff7c8578b67b5738c251": [
   "In this situation, can you bypass the car which has stopped in order to give way to a pedestrian?",
-  280
+  395
  ],
  "1d1e1dcd6abb0e58f12d72f11d7a55c0f0141d18526ba99c83ec9bad9aed05c9": [
   "Are you obliged to exercise particular caution when passing the tram stop situated as shown?",
@@ -4928,7 +4928,7 @@
  ],
  "e8e359cc99524efc093cf6fa4c975392e85cafeef5861ac9aa870b892636efc5": [
   "Does the plate under this sign indicate the real course of the road with the right of way across the intersection?",
-  288
+  691
  ],
  "eb82e34058f9c19d839c30630073c18857911a238a52598d1091e36e47d6a885": [
   "Does this sign inform you about the location of a youth hostel?",
@@ -5060,7 +5060,7 @@
  ],
  "52dc0c6f82c9c647c5a08da8237cc3624485dfce8a8499035ab93c1438342017": [
   "In this situation, does the flashing light warn about a danger or a traffic disruption?",
-  287
+  689
  ],
  "10ac4fc5b9715a088d1b81fc383956cdea573aae2b52a5218a82499c4275d252": [
   "In this situation, are you allowed to turn right at this intersection?",
@@ -5120,7 +5120,7 @@
  ],
  "c22f992f6c14838bd2761a79489533f5bb3a5192c213fe387821df17dea79c8b": [
   "Does the blinking light signal prohibit you from driving onto the tram crossing in this situation?",
-  287
+  689
  ],
  "1c535906dfd83b43a67f3d20b9c27d8750cf355eb48219fd9c2d5cba087f5dba": [
   "Do you have the right of way over the vehicle approaching from the right in this situation?",
@@ -5148,7 +5148,7 @@
  ],
  "767d0ae494c1f6398907f2a79c8a6bdf57e8388e0d3a899c2ab4e805fa1d75af": [
   "Does this sign indicate that, after turning left at the intersection, you will continue moving on the major road?",
-  289
+  694
  ],
  "78b6ef06bcf5cfca8c7e25f80d6a6f7e61c570db04bf68c84b4362f011a2d28c": [
   "In this situation, when turning left, do you have to yield the right of way to oncoming vehicles going straight on?",
@@ -5403,7 +5403,7 @@
  ],
  "20f654fad893a93c67691438f00940ccecfa418ac97e0b6ac7e1d6cc760f3949": [
   "Do instructions and signs given by persons directing traffic have priority over road signs?",
-  294
+  699
  ],
  "16932c838aa3caea84dcfb56b38513b366af233a691cc26a2e0bfc90cc11931e": [
   "In this situation, are you allowed to drive into the intersection without stopping in front of the line consisting of triangles?",
@@ -5597,11 +5597,11 @@
  ],
  "5bd1d2d8fc72a7152457cb96aeec76c5b32ec744b5016d607fe38499beb9bf09": [
   "When looking for the persons who might have been injured in a car accident, should you check all spaces of the crashed car, including the car boot?",
-  696
+  291
  ],
  "b3e6fbbfede1dea5a2807e471314d387500af9bfb1be48714127e468c2847b4c": [
   "You are on your own on the scene of an accident in which an injured person needs resuscitation. Should you proceed to performing resuscitation without a prior call for help?",
-  697
+  292
  ],
  "caacb8b03d63290493cc9344a93bf0e69a133b59accbb05c32f7879041272cfe": [
   "When reporting a traffic accident to the alarm numer of the emergency services, should you provide your personal data?",
@@ -5609,15 +5609,15 @@
  ],
  "41050ae70dd73aa0b1f27e9f08c7f0cfcdce72a9fe633260cbc14bd5deb70c50": [
   "Does covering a person injured in a road accident with a thermal insulation blanket with the golden side up protect him from heat loss?",
-  698
+  293
  ],
  "7195daf9df23cc0ae710db4cbf9d1f0ed259e36b69154ae319a5c1e9c7ced332": [
   "Should a person who has regained his breath but is unconscious be placed in the recovery position?",
-  699
+  294
  ],
  "c04cc487d8397836baaa0d6ab5fae4942f04b3821dee7163cadcb4434b0d0786": [
   "Can you pour cold water onto a burn?",
-  700
+  295
  ],
  "a4e6d39b092f6c8680a5a80e58e6aaaf95e663b67189926ab73505c3d84070ac": [
   "Can you put a sterile gauze compress directly on the wound?",
@@ -5904,7 +5904,7 @@
  ],
  "ea9482e3d7436fc2c15d4a6c56fd03726e0fb47ea1a753fc440b5a45700aa063": [
   "When driving slowly during a traffic jam, should you anticipate that a cyclist may overtake you from the right?",
-  284
+  685
  ],
  "31361377bef9e9f24026d3e0144e81811bc37dd9bd77285ba6afedeb0efdffea": [
   "Should you while driving in this situation exercise special caution?",
@@ -6284,7 +6284,7 @@
  ],
  "69e37e7e50b97e9f6a4a6dd65f646088e6a46d53e12b6931b9c361f38e0621ca": [
   "You intend to turn right at the visible intersection. Are you therefore obliged to yield the right of way to vehicles approaching from the left?",
-  290
+  695
  ],
  "c3109271b0252b8da28a4067b52ff7a23ecb3ee17cc266336708e6ff14a09d48": [
   "When driving straight on through this intersection, do you have priority over the vehicle on the right?",
@@ -6300,7 +6300,7 @@
  ],
  "78898e3542ce0ee26e303b09c7ca29621a831b68573963dd9dd6b41bbe188350": [
   "Are you obliged to signal a left turn if you intend to continue driving on a road with priority?",
-  293
+  698
  ],
  "2d0608c4559c34cdfe8784b1824e6d71fcbdfe763c57ccb14461f2d133b8eef2": [
   "Are entering a road with priority if you turn right at the intersection?",
@@ -6762,7 +6762,7 @@
  ],
  "5409b1b1acc069994f5a4524aa3dd44c437b66e7af06ee74153af100883d5e22": [
   "In the presented situation, are you exiting a road with priority if you turn left behind the visible sign?",
-  289
+  694
  ],
  "b2594702547469983eff195bd380c7afa4b1056b5ba597b757078680899ca518": [
   "Does the \"Stop\" sign visible in the presented situation indicate the mandatory place to stop the vehicle before entering the intersection?",
@@ -7825,7 +7825,7 @@
  ],
  "39957244ecccbb9ede74893ddb3fb03a6bf5a3bfac408e92d4404fda929f6c97": [
   "You are driving a passenger car. In this situation, are you allowed to overtake after the visible sign?",
-  282
+  682
  ],
  "442bc9b962e0e7419a13b71c4b17ce84d022985e698ea8c1414fe51558158f36": [
   "In this situation, are you allowed to continue driving in the middle lane?",
@@ -7833,7 +7833,7 @@
  ],
  "b594bfceb82456816bab565f840ac576fbe4db4177fbaf3185ec0187fc099dae": [
   "In this situation, should you signal the overtaking manoeuvre with the appropriate turn signal?",
-  283
+  683
  ],
  "e081a2551fd139183978e1ccb6a08047068e0e223208c796f0c04f4066dfbdfd": [
   "In this situation, should you stop before the signalling device?",
@@ -9386,11 +9386,11 @@
  ],
  "92871c6921cc883ac0b058d32df13616a43e80b2138617070f4e7d13123e57c6": [
   "If the difference in speed between the overtaking vehicle and the vehicle being overtaken is small, will the time taken to overtake be shorter?",
-  286
+  688
  ],
  "988145fbfeae44daabe638f79feca66201bb942fc5450a9dd01e4f4eea3ed0e3": [
   "If the speed gap between the overtaking vehicle and the one being overtaken is minimal, will the overtaking distance be shorter?",
-  286
+  688
  ],
  "3d786d4eeb2810550d0f34c38bdd7c6c113c6fb67f101f2ff01daeb8c115b707": [
   "In this scenario, are you permitted to overtake an electric scooter at a railway crossing?",
