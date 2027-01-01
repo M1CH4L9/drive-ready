@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import raw from "../src/bank.json";
 import {
+  setOptions,
+  localOptions,
   initialState,
   merge,
   change as patch,
@@ -126,4 +128,26 @@ test("an answer written during sync is sent on the next pass", async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+test("settings merge independently and exclude device permissions", () => {
+  const a = setOptions(fresh, { en: false, theme: "light", minute: 720 }, 1);
+  const phone = setOptions(a, { theme: "cute", days: 31, minute: 840 }, 4);
+  const web = setOptions(a, { theme: "dark", sound: true, en: true }, 3);
+  const both = merge(phone.state, web.state, bank);
+  assert.deepEqual(localOptions(both), {
+    theme: "cute",
+    days: 31,
+    minute: 840,
+    sound: true,
+    en: true,
+  });
+  assert.deepEqual(merge(web.state, phone.state, bank), both);
+  assert.deepEqual(
+    localOptions(merge(initialState, both, bank)),
+    localOptions(both),
+  );
+  const device = { enabled: true, days: 10 };
+  assert.equal("enabled" in localOptions(setOptions(a, device).state), false);
+  const disabled = { ...a, syncSettings: false };
+  assert.equal(setOptions(disabled, { theme: "cute" }), disabled);
 });

@@ -29,7 +29,13 @@ export function feedback(p: Preferences, correct: boolean) {
     void native.answerTone(correct, p.soundStyle).catch(() => {});
 }
 
-export function StudySettings() {
+export function applyPreferences(changes:Partial<Preferences>,en:boolean){
+ const old=preferences(),next={...old,...changes,enabled:old.enabled};
+ if(android&&next.enabled)native.reminder(next.days,next.minute,en);
+ if(JSON.stringify(old)===JSON.stringify(next))return false;
+ set("studyOptions",next);return true;
+}
+export function StudySettings({onChange}:{onChange:(v:Partial<Preferences>)=>void}) {
   const { s, accent, onAccent, mutedFill, muted, ink, green, red } = useTheme();
   const en = useLanguage().lang === "en";
   const [p, update] = useState(preferences);
@@ -51,6 +57,7 @@ export function StudySettings() {
     if (changes.enabled === false) native.reminder(0, next.minute, en);
     set("studyOptions", next);
     update(next);
+    onChange(changes);
   }
   async function enable(value: boolean) {
     if (!value) return save({ enabled: false });
@@ -381,8 +388,8 @@ export function Privacy() {
           <>
             <T size={14} w={0} c={muted}>
               {en
-                ? "Guest data, settings and reminders stay on your device. Optional sign-in uses Vercel and Neon to process email, session ID and study progress for syncing. Sessions last 30 days. Sign out or delete your cloud account in Account & sync. No ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
-                : "Dane gościa, ustawienia i przypomnienia są lokalne. Po zalogowaniu Vercel i Neon przetwarzają adres e-mail, identyfikator sesji i postępy w celu synchronizacji. Sesja trwa 30 dni. W sekcji Konto i synchronizacja możesz się wylogować lub usunąć konto i dane z serwera. Bez reklam i analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
+                ? "Guest history and notification permissions stay on this device. Neon handles passwords and email codes. When signed in, Vercel and Neon process email, sessions, progress and optionally study preferences, language, theme and reminder schedule. Sessions last 30 days. Sign out or delete your cloud account in My account. No ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
+                : "Historia gościa i zgody na powiadomienia zostają lokalnie. Neon obsługuje hasła i kody e-mail. Po zalogowaniu Vercel i Neon przetwarzają e-mail, sesje, postępy i opcjonalnie ustawienia nauki, język, motyw oraz harmonogram przypomnień. Sesja trwa 30 dni. W sekcji Moje konto możesz się wylogować lub usunąć konto i dane z serwera. Bez reklam i analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
             </T>
             <T size={14} w={0} c={muted}>
               {en

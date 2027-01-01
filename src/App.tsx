@@ -13,7 +13,7 @@ import {
 } from "./Motion";
 import config from "../app.json";
 import { TopicSign } from "./TopicSign";
-import { Privacy, StudySettings } from "./Settings";
+import { Privacy, StudySettings, preferences, applyPreferences } from "./Settings";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { Account } from "./Account";
 import { useAccount } from "./useAccount";
@@ -271,7 +271,14 @@ function Main({
     const listener=AppState.addEventListener("change",v=>setForeground(v==="active"));
     return ()=>listener.remove();
   },[]);
-  const cloud=useAccount(db.accountStore(bank,()=>refresh(db.stats())),lang==="en",!!lib&&online&&foreground);
+  const [preferencesVersion,bumpPreferences]=useState(0);
+  const cloud=useAccount(db.accountStore(bank,()=>refresh(db.stats())),lang==="en",!!lib&&online&&foreground,
+   {...preferences(),theme:mode,en:lang==="en"},
+   ({theme,en,...next})=>{
+     if(theme&&theme!==mode)select(theme as Scheme);
+     if(en!==undefined&&en!==(lang==="en"))changeLanguage(en?"en":"pl");
+     if(applyPreferences(next,en??lang==="en"))bumpPreferences(v=>v+1);
+   });
   useEffect(()=>db.watchProgress(cloud.changed),[cloud.account?.id]);
   const all = db.active(current);
   const byId = useMemo(() => new Map(all.map((q) => [q.id, q])), [all]);
@@ -857,7 +864,7 @@ function Main({
                 s.badge,
                 { backgroundColor: surface, borderWidth: 1, borderColor: soft },
               ]}
-              onPress={() => select(dark ? "light" : "dark")}
+              onPress={() => {const theme=dark?"light":"dark";select(theme);cloud.editOptions({theme})}}
             >
               <Reveal pop key={mode}>
                 <I n={dark ? "sun" : "moon"} size={19} />
@@ -1098,7 +1105,7 @@ function Main({
             {(["pl", "en"] as const).map((v) => (
               <Tap
                 key={v}
-                onPress={() => changeLanguage(v)}
+                onPress={() => {changeLanguage(v);cloud.editOptions({en:v==="en"})}}
                 style={[
                   s.flex,
                   s.center,
@@ -1128,7 +1135,7 @@ function Main({
             {(Object.keys(modeNames) as Scheme[]).map((m) => (
               <Tap
                 key={m}
-                onPress={() => select(m)}
+                onPress={() => {select(m);cloud.editOptions({theme:m})}}
                 style={[
                   s.center,
                   s.flex,
@@ -1146,7 +1153,7 @@ function Main({
             ))}
           </View>
         </View>
-        <StudySettings />
+        <StudySettings key={preferencesVersion} onChange={cloud.editOptions} />
         <View style={s.card}>
           <View style={s.row}>
             <View style={[s.badge, { backgroundColor: tinted }]}>

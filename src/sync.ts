@@ -3,7 +3,68 @@ import type { Bank } from "./model";
 
 type Mark = { id: number; at: number; saved: boolean };
 type Attempt = Snapshot["attempts"][number];
+import type { Preferences } from "./study";
+export type Options = Omit<Preferences, "enabled"> & {
+  theme: string;
+  en: boolean;
+};
+type Settings = Partial<
+  Record<keyof Options, { at: number; value: string | boolean | number }>
+>;
+const allowed: (keyof Options)[] = [
+  "theme",
+  "en",
+  "autoNext",
+  "stopOnError",
+  "autoplay",
+  "sound",
+  "vibrate",
+  "soundStyle",
+  "vibrationStyle",
+  "minute",
+  "days",
+];
+export function combineSettings(a: Settings = {}, b: Settings = {}) {
+  const result: Settings = {};
+  for (const k of allowed) {
+    const x = a[k],
+      y = b[k];
+    if (x || y)
+      result[k] = !x
+        ? y
+        : !y
+          ? x
+          : x.at > y.at || (x.at === y.at && String(x.value) > String(y.value))
+            ? x
+            : y;
+  }
+  return result;
+}
+export function localOptions(state: Progress): Partial<Options> {
+  const result: Partial<Options> = {};
+  for (const [k, v] of Object.entries(combineSettings(state.settings)))
+    Object.assign(result, { [k]: v.value });
+  return result;
+}
+export function setOptions(
+  p: Profile,
+  delta: Partial<Options>,
+  now = Date.now(),
+): Profile {
+  if (p.syncSettings === false) return p;
+  const settings = { ...p.state.settings };
+  let dirty = false;
+  for (const k of allowed) {
+    const value = delta[k],
+      prev = settings[k];
+    if (value === undefined || value === prev?.value) continue;
+    settings[k] = { value, at: Math.max(now, (prev?.at || 0) + 1) };
+    dirty = true;
+  }
+  return dirty ? { ...p, state: { ...p.state, settings }, dirty: true } : p;
+}
 export type Progress = {
+  settings?: Settings;
   schema: 1;
   marks: Mark[];
   attempts: Attempt[];
@@ -11,6 +72,7 @@ export type Progress = {
   position: { at: number; value: Snapshot["resume"] };
 };
 export type Profile = {
+  syncSettings?: boolean;
   id: string;
   email: string;
   version: string;
@@ -80,6 +142,9 @@ export function merge(a: Progress, b: Progress, bank: Bank): Progress {
   return {
     schema: 1,
     attempts,
+    ...(a.settings || b.settings
+      ? { settings: combineSettings(a.settings, b.settings) }
+      : {}),
     marks: [...marks.values()].sort((x, y) => y.at - x.at || x.id - y.id),
     exams: [...exams.entries()]
       .sort(([i, v], [j, w]) => w.time - v.time || i.localeCompare(j))
@@ -174,7 +239,7 @@ export async function call(
     if (token) headers.Authorization = "Bearer " + token;
   }
   const stop = new AbortController(),
-    timeout = setTimeout(() => stop.abort(), 19000);
+    timeout = setTimeout(() => stop.abort(), 27000);
   try {
     const r = await fetch(
       (store.mobile ? "https://drive-ready-web.vercel.app" : "") +
