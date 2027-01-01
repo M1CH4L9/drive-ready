@@ -1,3 +1,4 @@
+import { questionText, explanation, useLanguage } from "./language";
 import { Scene, Reveal, useReducedMotion, useLeaving } from "./Motion";
 import { QuestionRail } from "./QuestionRail";
 import { useTheme } from "./theme";
@@ -72,6 +73,7 @@ function Movie({
 }) {
   const { s } = useTheme();
   const [state, change] = useState<"playing" | "paused" | "ended">("playing");
+  const { tr } = useLanguage();
   const player = useVideoPlayer(uri(q), (p) => {
     p.play();
   });
@@ -103,10 +105,10 @@ function Movie({
           accessibilityRole="button"
           accessibilityLabel={
             state === "playing"
-              ? "Wstrzymaj film"
+              ? tr("Wstrzymaj film")
               : state === "ended"
-                ? "Powtórz film"
-                : "Wznów film"
+                ? tr("Powtórz film")
+                : tr("Wznów film")
           }
           style={[
             s.center,
@@ -150,6 +152,9 @@ function Movie({
 function Explanation({ q, onExpand }: { q: Question; onExpand: () => void }) {
   const { s, soft, muted, tinted, green, warm, amber } = useTheme();
   const [expanded, setExpanded] = useState(false);
+  const { lang, tr } = useLanguage();
+  const en = lang === "en" ? explanation(q) : null;
+  const [alternate, toggle] = useState(false);
   const note = q.explanation;
   if (!note)
     return (
@@ -192,10 +197,35 @@ function Explanation({ q, onExpand }: { q: Question; onExpand: () => void }) {
         </T>
       </View>
       <T w={0} style={{ lineHeight: 22 }}>
-        {note.body}
+        {en && !en.draft && !alternate ? en.text : note.body}
       </T>
+      {en && (
+        <>
+          {en.draft && (
+            <T size={13} c={amber}>
+              Unverified machine translation. It may change the meaning. Refer
+              to the Polish original.
+            </T>
+          )}
+          {en.draft && alternate && <T w={0}>{en.text}</T>}
+          <Tap
+            onPress={() => toggle(!alternate)}
+            style={{ paddingVertical: 9 }}
+          >
+            <T w={2} c={highlight}>
+              {en.draft
+                ? alternate
+                  ? "Hide draft"
+                  : "Show English draft"
+                : alternate
+                  ? "Show English"
+                  : "Polish original"}
+            </T>
+          </Tap>
+        </>
+      )}
       <Tap
-        label={(expanded ? "Zwiń " : "Rozwiń ") + label.toLowerCase()}
+        label={tr(expanded ? "Zwiń " : "Rozwiń ") + tr(label).toLowerCase()}
         onPress={() => {
           if (!expanded) onExpand();
           setExpanded((v) => !v);
@@ -278,6 +308,7 @@ export function Quiz({
   );
   const revealFor = useRef<string | null>(null);
   const sessionChoices = useRef(new Map<string, string>());
+  const { lang, tr } = useLanguage();
   const reduced = useReducedMotion();
   const leaving = useLeaving();
   const jump = React.useCallback(
@@ -413,7 +444,8 @@ export function Quiz({
         <View style={s.between}>
           {exam ? (
             <T size={13} c={muted}>
-              Pytanie {i + 1} z {list.length} · {q.points} pkt
+              Pytanie {i + 1} z {list.length} · {q.points}{" "}
+              {lang === "en" && q.points === 1 ? "pt" : "pkt"}
             </T>
           ) : (
             <Tap
@@ -435,7 +467,8 @@ export function Quiz({
             <T w={2}>{clock(total)}</T>
           ) : (
             <T size={13} c={muted}>
-              {q.points} pkt · #{q.id}
+              {q.points} {lang === "en" && q.points === 1 ? "pt" : "pkt"} · #
+              {q.id}
             </T>
           )}
         </View>
@@ -510,7 +543,7 @@ export function Quiz({
               ) : (
                 <Pressable
                   disabled={exam}
-                  accessibilityLabel="Powiększ zdjęcie"
+                  accessibilityLabel={tr("Powiększ zdjęcie")}
                   style={s.flex}
                   onPress={() => setZoom(true)}
                 >
@@ -548,7 +581,7 @@ export function Quiz({
             </T>
           )}
           <T size={18} w={2}>
-            {q.text}
+            {questionText(q, lang)}
           </T>
           <View
             style={{
@@ -630,7 +663,7 @@ export function Quiz({
                     style={q.options.length ? s.flex : null}
                     w={chosen || correct ? 2 : 1}
                   >
-                    {q.options[n] || answerText(v)}
+                    {questionText(q, lang, n) || answerText(v)}
                   </T>
                   {(correct || bad) && (
                     <Reveal pop>
@@ -690,12 +723,12 @@ export function Quiz({
                   style={[s.row, s.center, { minHeight: 44 }]}
                   onPress={() => {
                     const title = encodeURIComponent(
-                      "Pytanie #" + q.id + " · " + q.topic,
+                      tr("Pytanie #") + q.id + " · " + tr(q.topic),
                     );
                     const body = encodeURIComponent(
-                      "Wersja pytania " +
+                      tr("Wersja pytania ") +
                         q.revision +
-                        "\n\nCo wymaga sprawdzenia?\n",
+                        tr("\n\nCo wymaga sprawdzenia?\n"),
                     );
                     void Linking.openURL(
                       "https://github.com/M1CH4L9/drive-ready/issues/new?title=" +
@@ -703,7 +736,7 @@ export function Quiz({
                         "&body=" +
                         body,
                     ).catch(() =>
-                      Alert.alert("Nie udało się otworzyć GitHuba."),
+                      Alert.alert(tr("Nie udało się otworzyć GitHuba.")),
                     );
                   }}
                 >
@@ -830,7 +863,7 @@ export function Quiz({
                 },
               ]}
               placeholderTextColor={muted}
-              placeholder="Szukaj treści lub numeru"
+              placeholder={tr("Szukaj treści lub numeru")}
             />
             <FlatList
               keyboardShouldPersistTaps="handled"
@@ -838,7 +871,7 @@ export function Quiz({
               data={list
                 .map((item, n) => ({ item, n }))
                 .filter(({ item }) =>
-                  (item.id + " " + item.text)
+                  (item.id + " " + questionText(item, lang))
                     .toLowerCase()
                     .includes(phrase.toLowerCase().trim()),
                 )}
@@ -865,7 +898,7 @@ export function Quiz({
                         />
                       )}
                     </View>
-                    <T lines={3}>{item.text}</T>
+                    <T lines={3}>{questionText(item, lang)}</T>
                   </Tap>
                 );
               }}
@@ -905,6 +938,7 @@ export function Results({
   review: (i: number) => void;
 }) {
   const { s, mint, muted, red, green, panel, amber } = useTheme();
+  const { lang } = useLanguage();
   const result = score(list);
   return (
     <View style={s.flex}>
@@ -936,11 +970,11 @@ export function Results({
             />
             <View style={s.flex}>
               <T lines={2}>
-                {n + 1}. {q.text}
+                {n + 1}. {questionText(q, lang)}
               </T>
               <T size={13} c={muted}>
                 {answerText(choice)} · {q.key === choice ? q.points : 0}/
-                {q.points} pkt
+                {q.points} {lang === "en" && q.points === 1 ? "pt" : "pkt"}
               </T>
             </View>
             {q.explanation?.caution && (

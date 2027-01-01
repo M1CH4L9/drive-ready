@@ -1,3 +1,4 @@
+import { useLanguage } from "./language";
 import React from "react";
 import { useReducedMotion } from "./Motion";
 import { Animated, Easing } from "react-native";
@@ -40,6 +41,7 @@ export function T({
   lines?: number;
 }) {
   const { ink } = useTheme();
+  const { tr } = useLanguage();
   return (
     <Text
       numberOfLines={lines}
@@ -54,7 +56,7 @@ export function T({
         style,
       ]}
     >
-      {children}
+      {React.Children.map(children, (c) => (typeof c === "string" ? tr(c) : c))}
     </Text>
   );
 }
@@ -74,6 +76,7 @@ export function Tap({
   disabled?: boolean;
   dim?: boolean;
 }) {
+  const { tr } = useLanguage();
   const reduced = useReducedMotion();
   const [scale] = React.useState(() => new Animated.Value(1));
   function press(down: boolean) {
@@ -102,7 +105,7 @@ export function Tap({
       onPressIn={() => press(true)}
       onPressOut={() => press(false)}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={label && tr(label)}
       disabled={disabled}
       onPress={onPress}
       style={[

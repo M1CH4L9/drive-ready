@@ -1,4 +1,10 @@
 import {
+  Language,
+  LanguageContext,
+  questionText,
+  useLanguage,
+} from "./language";
+import {
   Scene,
   MotionProvider,
   Reveal,
@@ -52,7 +58,10 @@ import { useUpdates } from "./useUpdates";
 type Page =
   "Start" | "Nauka" | "Powtórki" | "Baza" | "Egzamin" | "Błędy" | "Zapisane";
 // Restore once per mount. Feeding throttled positions back during a fling rewinds it.
-function PageScroll({ initialY, ...props }: React.ComponentProps<typeof ScrollView> & { initialY: number }) {
+function PageScroll({
+  initialY,
+  ...props
+}: React.ComponentProps<typeof ScrollView> & { initialY: number }) {
   const offset = useRef({ x: 0, y: initialY });
   return (
     <ScrollView
@@ -80,6 +89,14 @@ function Awake() {
   return null;
 }
 export default function App() {
+  const [language, setLanguage] = useState<Language>(() =>
+    db.get<Language>(
+      "language",
+      Intl.DateTimeFormat().resolvedOptions().locale.startsWith("en")
+        ? "en"
+        : "pl",
+    ),
+  );
   const system = useColorScheme();
   const [mode, changeMode] = useState<Scheme>(() =>
     db.get<Scheme>("theme", "dark"),
@@ -102,7 +119,16 @@ export default function App() {
         <StatusBar style={theme.dark ? "light" : "dark"} />
         <SafeAreaView style={theme.s.page}>
           <MotionProvider>
-            <Main mode={mode} select={select} />
+            <LanguageContext.Provider value={language}>
+              <Main
+                mode={mode}
+                select={select}
+                changeLanguage={(v) => {
+                  db.set("language", v);
+                  setLanguage(v);
+                }}
+              />
+            </LanguageContext.Provider>
           </MotionProvider>
         </SafeAreaView>
       </SafeAreaProvider>
@@ -175,7 +201,15 @@ function scene(id: string, rank: number, child: React.ReactNode) {
     </Scene>
   );
 }
-function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
+function Main({
+  mode,
+  select,
+  changeLanguage,
+}: {
+  changeLanguage: (v: Language) => void;
+  mode: Scheme;
+  select: (m: Scheme) => void;
+}) {
   const {
     s,
     ink,
@@ -198,6 +232,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     sky,
     surface,
   } = useTheme();
+  const { lang, tr } = useLanguage();
   const [fonts, error] = useFonts({
     Inter_400Regular,
     Inter_600SemiBold,
@@ -333,17 +368,19 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
     () =>
       filterText
         ? all.filter((q) =>
-            (q.id + " " + q.text).toLowerCase().includes(filterText),
+            (q.id + " " + questionText(q, lang))
+              .toLowerCase()
+              .includes(filterText),
           )
         : [],
-    [all, filterText],
+    [all, filterText, lang],
   );
   // Reuse card elements across tab changes and updates to download progress.
   const topicCards = useMemo(
     () =>
       readyForStudy
         ? topics
-            .filter((t) => t.name.toLowerCase().includes(filterText))
+            .filter((t) => tr(t.name).toLowerCase().includes(filterText))
             .map((t) => {
               const answered = done(t.list);
               const mistakes = t.list.filter(
@@ -420,6 +457,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       readyForStudy,
       topics,
       filterText,
+      lang,
       data.last,
       dark,
       s,
@@ -573,7 +611,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       <I n="search" c={muted} size={18} />
       <TextInput
         style={[s.flex, { fontSize: 15, color: ink, padding: 0, height: 28 }]}
-        placeholder={hint}
+        placeholder={tr(hint)}
         placeholderTextColor={muted}
         value={query}
         onChangeText={search}
@@ -610,7 +648,10 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         <T size={14} w={2}>
           {full
             ? "Pełna baza offline"
-            : "Dostępne offline · " + all.length + " z " + bank.questions.length}
+            : "Dostępne offline · " +
+              all.length +
+              " z " +
+              bank.questions.length}
         </T>
         {full && Date.now() - Date.parse(source) > 3 * 86400000 && (
           <T size={13} c={red}>
@@ -619,7 +660,9 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         )}
         {!full && (
           <T size={13} c={amber}>
-            {updates.running && updates.kind === "bank" ? "Pobieranie w tle" : "Pobierz komplet do nauki offline"}
+            {updates.running && updates.kind === "bank"
+              ? "Pobieranie w tle"
+              : "Pobierz komplet do nauki offline"}
           </T>
         )}
       </View>
@@ -714,12 +757,16 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         <>
           <Bar progress={transfer.progress} />
           <T c={muted}>
-            {Math.floor(transfer.progress * 100)}% · {kind === "bank" && !full
+            {Math.floor(transfer.progress * 100)}% ·{" "}
+            {kind === "bank" && !full
               ? `Dostępne pytania: ${all.length} z ${bank.questions.length}`
               : "Możesz dalej się uczyć."}
           </T>
           {kind === "bank" && !full && (
-            <T size={14}>Możesz już ćwiczyć. Kolejne pytania pojawią się w miarę pobierania materiałów.</T>
+            <T size={14}>
+              Możesz już ćwiczyć. Kolejne pytania pojawią się w miarę pobierania
+              materiałów.
+            </T>
           )}
           <Btn light icon="pause" title="Wstrzymaj" onPress={db.pause} />
         </>
@@ -727,9 +774,10 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         <>
           {!full && (
             <T w={0}>
-              Teraz możesz rozwiązać {all.length} z {bank.questions.length} pytań.
-              {" "}Pobierz zdjęcia i filmy, żeby odblokować resztę offline.
-              {" "}Pełny zestaw zajmuje {sizeText(bytes(bank.packs))}. Możesz się uczyć w trakcie pobierania.
+              Teraz możesz rozwiązać {all.length} z {bank.questions.length}{" "}
+              pytań. Pobierz zdjęcia i filmy, żeby odblokować resztę offline.{" "}
+              Pełny zestaw zajmuje {sizeText(bytes(bank.packs))}. Możesz się
+              uczyć w trakcie pobierania.
             </T>
           )}
           {paused && (
@@ -959,7 +1007,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                     <T c={green} size={12}>
                       #{q.id} · {q.topic}
                     </T>
-                    <T>{q.text}</T>
+                    <T>{questionText(q, lang)}</T>
                   </Tap>
                 ))}
                 {match.length > 60 && (
@@ -987,18 +1035,20 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
       if (!saved) return;
       const { bookmarks, exams, attempts, skipped } = saved.data;
       Alert.alert(
-        "Przywrócić kopię?",
-        "Zastąpisz obecne postępy. Zakładki · " +
+        tr("Przywrócić kopię?"),
+        tr("Zastąpisz obecne postępy. Zakładki · ") +
           bookmarks.length +
-          "   Próby · " +
+          tr("   Próby · ") +
           attempts.length +
-          "   Egzaminy · " +
+          tr("   Egzaminy · ") +
           exams.length +
-          (skipped ? "\nPominięte wpisy z innej wersji bazy · " + skipped : ""),
+          (skipped
+            ? tr("\nPominięte wpisy z innej wersji bazy · ") + skipped
+            : ""),
         [
-          { text: "Anuluj", style: "cancel" },
+          { text: tr("Anuluj"), style: "cancel" },
           {
-            text: "Przywróć",
+            text: tr("Przywróć"),
             onPress: () => {
               try {
                 saved.apply();
@@ -1028,6 +1078,30 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
         {heading("Baza pytań")}
         {appCard}
         {downloadCard}
+        <View style={s.card}>
+          <T w={2}>{lang === "en" ? "Language" : "Język aplikacji"}</T>
+          <View style={s.row}>
+            {(["pl", "en"] as const).map((v) => (
+              <Tap
+                key={v}
+                onPress={() => changeLanguage(v)}
+                style={[
+                  s.flex,
+                  s.center,
+                  {
+                    backgroundColor: lang === v ? accent : mutedFill,
+                    paddingVertical: 12,
+                    borderRadius: 12,
+                  },
+                ]}
+              >
+                <T w={2} c={lang === v ? onAccent : ink}>
+                  {v === "pl" ? "Polski" : "English"}
+                </T>
+              </Tap>
+            ))}
+          </View>
+        </View>
         <View style={s.card}>
           <View style={s.row}>
             <I n={dark ? "moon" : "sun"} size={18} />
@@ -1248,7 +1322,7 @@ function Main({ mode, select }: { mode: Scheme; select: (m: Scheme) => void }) {
                   </T>
                   <I n="chevron-right" size={16} />
                 </View>
-                <T lines={3}>{q.text}</T>
+                <T lines={3}>{questionText(q, lang)}</T>
                 {a && (
                   <T size={13} c={muted}>
                     Zaznaczono: {answerText(a.choice)} · Poprawna:{" "}
