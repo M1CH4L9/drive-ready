@@ -13,6 +13,7 @@ import {
 } from "./Motion";
 import config from "../app.json";
 import { TopicSign } from "./TopicSign";
+import { Privacy, StudySettings } from "./Settings";
 import { Theme, themes, Scheme, modeNames, useTheme } from "./theme";
 import { useColorScheme } from "react-native";
 import * as NavigationBar from "expo-navigation-bar";
@@ -1104,7 +1105,10 @@ function Main({
         </View>
         <View style={s.card}>
           <View style={s.row}>
-            <I n={dark ? "moon" : "sun"} size={18} />
+            <I
+              n={mode === "cute" ? "heart" : dark ? "moon" : "sun"}
+              size={18}
+            />
             <T w={2}>Motyw aplikacji</T>
           </View>
           <View style={[s.row, { gap: 6 }]}>
@@ -1129,6 +1133,7 @@ function Main({
             ))}
           </View>
         </View>
+        <StudySettings />
         <View style={s.card}>
           <View style={s.row}>
             <View style={[s.badge, { backgroundColor: tinted }]}>
@@ -1220,6 +1225,7 @@ function Main({
             </T>
           )}
         </View>
+        <Privacy />
         <Tap
           style={s.card}
           onPress={() =>

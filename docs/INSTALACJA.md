@@ -4,6 +4,12 @@
 
 Wersja 1.0.0 działa od Androida 7.0. Pobierz plik APK i otwórz go na telefonie. Android może poprosić o zgodę na instalowanie z tego źródła. Nie potrzebujesz konta ani Sklepu Play. Dołączony zestaw 378 pytań działa od razu bez internetu.
 
+## Ustawienia w wersji 1.2.0
+
+W zakładce **Baza** wybierzesz język i motyw, w tym pastelowy Cute. W **Ustawieniach nauki** możesz włączyć dźwięki, wibracje, automatyczne odtwarzanie filmów i przechodzenie dalej po 1,6 s. Dotknij ekranu po odpowiedzi, żeby zostać przy pytaniu. Domyślnie przechodzenie zatrzymuje się przy błędzie. Przy pytaniu z zastrzeżeniem i na końcu sesji zawsze czeka na Ciebie. Egzamin próbny zachowuje własne zasady.
+
+W **Przypomnieniach o nauce** włącz powiadomienia i udziel zgody, jeśli Android o nią poprosi. Dotknij godziny i wybierz dni tygodnia. Powiadomienia działają offline według czasu lokalnego. Android może je opóźniać. Wyłączysz je tym samym przełącznikiem. Niżej w zakładce Baza znajdziesz politykę prywatności i źródło materiałów.
+
 ## Przejście z testowej wersji 0.3.x
 
 Wersja publiczna ma nowy podpis i identyfikator `pl.driveready.mobile`. Możesz mieć przez chwilę dwie ikony Drive Ready. W zakładce Baza na dole ekranu nowej aplikacji znajdziesz numer wersji.

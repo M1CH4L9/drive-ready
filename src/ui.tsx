@@ -215,10 +215,15 @@ export function Bar({ progress, color }: { progress: number; color?: string }) {
   );
 }
 export function Logo() {
-  const { mint } = useTheme();
+  const { mint, cute } = useTheme();
   return (
     <Svg width={38} height={38} viewBox="0 0 1024 1024">
-      <Rect width="1024" height="1024" rx="300" fill="#16394C" />
+      <Rect
+        width="1024"
+        height="1024"
+        rx="300"
+        fill={cute ? "#57345C" : "#16394C"}
+      />
       <Path
         fill={mint}
         d="M288 272H505A240 240 0 0 1 505 752H425L465 624H505A112 112 0 0 0 505 400H248Z"
@@ -228,7 +233,7 @@ export function Logo() {
   );
 }
 export function Landscape() {
-  const { dark } = useTheme();
+  const { dark, cute } = useTheme();
   const ink = "#102D41";
   return (
     <View
@@ -259,7 +264,31 @@ export function Landscape() {
             ))}
           </G>
         ) : (
-          <Circle cx="288" cy="50" r="26" fill="#FFCD69" />
+          <G>
+            <Circle
+              cx="288"
+              cy="50"
+              r="26"
+              fill={cute ? "#FFAC99" : "#FFCD69"}
+            />
+            {cute && (
+              <G fill="#693754">
+                <Circle cx="280" cy="49" r="2" />
+                <Circle cx="296" cy="49" r="2" />
+                <Path
+                  d="M284 54 Q288 60 292 54"
+                  stroke="#693754"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <Path
+                  d="M240 34 C228 25 238 20 240 25 C244 20 252 25 240 34"
+                  fill="#C64680"
+                />
+              </G>
+            )}
+          </G>
         )}
         <Path
           d="M201 40q4-7 11-6q10-19 26 0q8 0 11 6M299 27q6-10 14-7q13-19 25 0q9 0 11 7"
@@ -267,19 +296,19 @@ export function Landscape() {
           opacity={dark ? 0.08 : 0.8}
         />
         <Path
-          fill={dark ? "#355775" : "#9BCBC7"}
+          fill={dark ? "#355775" : cute ? "#DBBCE3" : "#9BCBC7"}
           d="M156 144L245 74L268 87L319 56L350 70V190H156Z"
         />
         <Path
-          fill={dark ? "#24455B" : "#689F99"}
+          fill={dark ? "#24455B" : cute ? "#B88DC6" : "#689F99"}
           d="M200 135L286 80L311 97L350 67V190H200Z"
         />
         <Path
-          fill={dark ? "#225354" : "#358875"}
+          fill={dark ? "#225354" : cute ? "#9F71B0" : "#358875"}
           d="M92 190Q233 86 350 110V190Z"
         />
         <Path
-          fill={dark ? "#317263" : "#91CE94"}
+          fill={dark ? "#317263" : cute ? "#E99BC1" : "#91CE94"}
           d="M0 190Q196 123 350 121V190Z"
         />
         <Path
@@ -287,7 +316,7 @@ export function Landscape() {
           d="M259 110Q340 116 262 132Q228 147 386 184V190H146Q158 152 249 127Q321 116 259 110"
         />
         <Path
-          fill={dark ? "#24364C" : "#405769"}
+          fill={dark ? "#24364C" : cute ? "#745074" : "#405769"}
           d="M260 110Q338 116 259 131Q215 149 363 190H158Q176 150 251 128Q322 116 260 110"
         />
         <Path
@@ -327,7 +356,7 @@ export function Landscape() {
           <Rect x="40" y="12" width="9" height="18" rx="3" fill={ink} />
           <Path
             d="M-2 23V12L6 0Q24-4 42 0L50 12V23Q50 27 46 27H1Q-2 27-2 23"
-            fill="#F07536"
+            fill={cute ? "#CB3875" : "#F07536"}
             stroke={ink}
             strokeWidth="1.6"
           />

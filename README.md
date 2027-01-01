@@ -10,7 +10,7 @@ Study for the Polish category B driving theory test on Android. Pick a topic, re
 
 **[Download Drive Ready APK](https://github.com/M1CH4L9/drive-ready/releases/latest/download/Drive-Ready.apk)** · [Release notes](https://github.com/M1CH4L9/drive-ready/releases/latest)
 
-Android 7.0 or later · Polish interface · 103 MB installer
+Android 7.0 or later · Polish and English · About 104 MB
 
 The [iPhone development build](docs/IOS.md) runs in the iOS simulator. A signed version for iPhone is not available yet.
 
@@ -23,7 +23,9 @@ If you used a 0.3.x test build, save a progress backup before switching. The pub
 - **See why.** Read an offline explanation after answering or during exam review. Expand the source and look for amber warnings on questions that need context.
 - **Take a mock exam.** Answer 32 questions in 25 minutes. Aim for 68 out of 74 points and review each answer after finishing.
 - **Review mistakes.** Practise just the questions you missed in one topic, check your previous answer or save a question for later.
-- **Choose a theme.** Use dark mode, switch to light or follow Android. Transitions respect the system setting for reduced motion.
+- **Choose a theme.** Choose Dark, Light, Cute or follow Android. Transitions respect the system setting for reduced motion.
+- **Personalise practice (1.2.0).** Enable video autoplay, answer sounds, vibration or auto-advance in the Bank tab. Mock exam timing and controls stay the same.
+- **Set a study reminder (1.2.0).** Pick weekdays and a local time. Reminders are optional and work offline. Android power management may delay them.
 - **Keep your progress.** Export a local backup of your bookmarks, latest answers, mistakes and recent exams.
 - **Update in the app.** The app checks GitHub Releases and verifies the APK before handing it to the Android installer.
 

@@ -116,6 +116,27 @@ class PacksModule : Module() {
       requireNotNull(ctx.contentResolver.openOutputStream(Uri.parse(path), "wt")).bufferedWriter().use { it.write(data) }
     }
     Name("DrivePacks")
+    Function("remindersAllowed") { StudyReminder.allowed(ctx) }
+    Function("reminder") { days: Int, minute: Int, english: Boolean ->
+      StudyReminder.configure(ctx, days, minute, english)
+    }
+    AsyncFunction("studyTime") { minute: Int, promise: Promise ->
+      val activity = requireNotNull(appContext.currentActivity)
+      activity.runOnUiThread {
+        if (activity.isFinishing || activity.isDestroyed) promise.resolve(minute)
+        else android.app.TimePickerDialog(activity, { _, h, m -> promise.resolve(h * 60 + m) },
+          minute / 60, minute % 60, true).apply {
+            setOnCancelListener { promise.resolve(minute) }
+            show()
+          }
+      }
+    }
+    AsyncFunction("answerTone") { correct: Boolean ->
+      val tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 35)
+      tone.startTone(if (correct) android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_NACK, 180)
+      android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tone.release() }, 350)
+      Unit
+    }
     AsyncFunction("install") { src: String, manifest: String -> store.install(src, JSONObject(manifest)) }
     Function("version") { installed(ctx).versionCode }
     Function("canInstall") { android.os.Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls() }

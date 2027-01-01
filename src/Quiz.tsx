@@ -1,6 +1,8 @@
 import { questionText, explanation, useLanguage } from "./language";
 import { Scene, Reveal, useReducedMotion, useLeaving } from "./Motion";
 import { QuestionRail } from "./QuestionRail";
+import { preferences, feedback } from "./Settings";
+import { shouldAdvance } from "./study";
 import { useTheme } from "./theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -13,6 +15,7 @@ import {
   Alert,
   FlatList,
   TextInput,
+  AppState,
 } from "react-native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { useEventListener } from "expo";
@@ -46,8 +49,16 @@ type Props = {
   bookmark: (id: number) => void;
   finish: (a: Picked[]) => void;
 };
-function StudyMovie({ q, fail }: { q: Question; fail: () => void }) {
-  const [started, start] = useState(false);
+function StudyMovie({
+  q,
+  fail,
+  autoplay,
+}: {
+  q: Question;
+  fail: () => void;
+  autoplay: boolean;
+}) {
+  const [started, start] = useState(autoplay);
   const { s, mint } = useTheme();
   if (started) return <Movie study q={q} ended={() => {}} fail={fail} />;
   return (
@@ -266,6 +277,12 @@ export function Quiz({
     dark,
   } = useTheme();
   const { exam, list, review, name } = session;
+  const [options] = useState(preferences);
+  const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelAdvance = React.useCallback(() => {
+    if (advance.current !== null) clearTimeout(advance.current);
+    advance.current = null;
+  }, []);
   const [i, index] = useState(session.start);
   const q = list[i],
     movie = q.file.endsWith(".mp4");
@@ -295,6 +312,7 @@ export function Quiz({
   const leaving = useLeaving();
   const jump = React.useCallback(
     (n: number) => {
+      cancelAdvance();
       if (exam || n === i || n < 0 || n >= list.length) return;
       const item = list[n];
       revealFor.current = null;
@@ -303,8 +321,16 @@ export function Quiz({
       index(n);
       if (session.resume) set("resume", { name, id: item.id });
     },
-    [exam, i, list, session.resume, name],
+    [exam, i, list, session.resume, name, cancelAdvance],
   );
+  useEffect(() => {
+    if (leaving || exam || review || !options.autoNext) return;
+    const sub = AppState.addEventListener("change", cancelAdvance);
+    return () => {
+      sub.remove();
+      cancelAdvance();
+    };
+  }, [leaving, exam, review, options.autoNext, cancelAdvance]);
   const [zoom, setZoom] = useState(false);
   const [failed, fail] = useState(false);
   const [phase, stage] = useState<Phase>(
@@ -394,6 +420,14 @@ export function Quiz({
     if (!exam) {
       if (sessionChoices.current.has(q.revision)) return;
       remember(q, v);
+      feedback(options, v === q.key);
+      if (
+        !last &&
+        !leaving &&
+        shouldAdvance(options, v === q.key, !!q.explanation?.caution)
+      ) {
+        advance.current = setTimeout(() => jump(i + 1), 1600);
+      }
       revealFor.current = q.revision;
       sessionChoices.current.set(q.revision, v);
       setMarks((old) => new Map(old).set(q.revision, v === q.key));
@@ -401,7 +435,7 @@ export function Quiz({
     choose(v);
   }
   return (
-    <View style={s.flex}>
+    <View style={s.flex} onTouchStart={cancelAdvance}>
       <Header
         title={exam ? "Egzamin próbny" : name}
         back={exit}
@@ -507,7 +541,11 @@ export function Quiz({
                   <T c="white">Pokaż {movie ? "film" : "zdjęcie"}</T>
                 </Tap>
               ) : movie && !exam ? (
-                <StudyMovie q={q} fail={() => fail(true)} />
+                <StudyMovie
+                  q={q}
+                  autoplay={!review && options.autoplay}
+                  fail={() => fail(true)}
+                />
               ) : movie ? (
                 <Movie
                   key={q.file}
@@ -696,6 +734,7 @@ export function Quiz({
                   key={q.revision}
                   q={q}
                   onExpand={() => {
+                    cancelAdvance();
                     revealFor.current = q.revision;
                   }}
                 />
