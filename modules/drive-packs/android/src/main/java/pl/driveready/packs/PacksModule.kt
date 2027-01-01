@@ -74,6 +74,8 @@ class PacksModule : Module() {
   private val store get() = MediaStore(ctx)
   private var picker: Promise? = null
   private val backupRequest = 5914
+  private var cues: android.media.SoundPool? = null
+  private var samples = emptyMap<String, Int>()
 
   override fun definition() = ModuleDefinition {
     AsyncFunction("backupFile") { create: Boolean, promise: Promise ->
@@ -131,10 +133,28 @@ class PacksModule : Module() {
           }
       }
     }
-    AsyncFunction("answerTone") { correct: Boolean ->
-      val tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 35)
-      tone.startTone(if (correct) android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_NACK, 180)
-      android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tone.release() }, 350)
+    OnCreate {
+      val pool = android.media.SoundPool.Builder().setMaxStreams(2)
+        .setAudioAttributes(android.media.AudioAttributes.Builder()
+          .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+          .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
+      cues = pool
+      samples = mapOf(
+        "soft_yes" to R.raw.soft_yes, "soft_no" to R.raw.soft_no,
+        "bell_yes" to R.raw.bell_yes, "bell_no" to R.raw.bell_no,
+        "pop_yes" to R.raw.pop_yes, "pop_no" to R.raw.pop_no
+      ).mapValues { pool.load(ctx, it.value, 1) }
+    }
+    OnDestroy { cues?.release(); cues = null }
+    AsyncFunction("answerTone") { correct: Boolean, style: String ->
+      val sample = samples[style + if (correct) "_yes" else "_no"]
+      if (sample != null) {
+        cues?.play(sample, 1f, 1f, 1, 0, 1f)
+      } else {
+        val tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 35)
+        tone.startTone(if (correct) android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_NACK, 180)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tone.release() }, 350)
+      }
       Unit
     }
     AsyncFunction("install") { src: String, manifest: String -> store.install(src, JSONObject(manifest)) }

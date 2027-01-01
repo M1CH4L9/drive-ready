@@ -100,7 +100,7 @@ export default function App() {
   );
   const system = useColorScheme();
   const [mode, changeMode] = useState<Scheme>(() =>
-    db.get<Scheme>("theme", "dark"),
+    db.get<Scheme>("theme", "system"),
   );
   const theme =
     themes[mode === "system" ? (system === "dark" ? "dark" : "light") : mode];

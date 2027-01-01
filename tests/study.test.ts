@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaults, shouldAdvance, timeLabel, toggleDay } from "../src/study";
+import { defaults, shouldAdvance, timeLabel, toggleDay, pulse } from "../src/study";
+
+test("Feedback keeps original settings and distinguishes correct and wrong answers", () => {
+  const upgraded = {...defaults, sound:true, vibrate:true};
+  assert.equal(upgraded.soundStyle, "classic");
+  assert.equal(pulse(upgraded.vibrationStyle, true), 30);
+  assert.equal(pulse(upgraded.vibrationStyle, false), 80);
+  for (const style of ["light", "double", "strong"]) {
+    assert.notDeepEqual(pulse(style, true), pulse(style, false));
+  }
+});
 
 test("Study defaults keep manual video, silent feedback and manual progression", () => {
   for (const flag of [defaults.enabled, defaults.autoplay, defaults.vibrate, defaults.sound, defaults.autoNext])

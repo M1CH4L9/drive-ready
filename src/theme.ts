@@ -11,27 +11,27 @@ export const modeNames: Record<Scheme, string> = {
 function palette(dark: boolean, cute = false) {
   const base = cute
     ? {
-        bg: "#FFF4F8",
-        surface: "#FFFCFE",
-        ink: "#40243E",
-        muted: "#75546F",
-        soft: "#F1DAE9",
-        green: "#146A58",
-        red: "#B12849",
-        blue: "#68459C",
-        accent: "#A02B66",
-        onAccent: "#FFFFFF",
-        panel: "#57345C",
-        tinted: "#DDF7EA",
-        danger: "#FFE1E7",
-        info: "#F0E7FF",
-        warm: "#FFF0D7",
-        amber: "#83490E",
-        mutedFill: "#F6E3F0",
-        sky: "#FADDEC",
-        track: "#EDD9EA",
-        selected: "#EDE2FF",
-        media: "#45273E",
+        bg: "#190F20",
+        surface: "#291C32",
+        ink: "#FFF1FA",
+        muted: "#D0B5CC",
+        soft: "#48314E",
+        green: "#8FE2CB",
+        red: "#FF999F",
+        blue: "#D7B4FF",
+        accent: "#FFAFD7",
+        onAccent: "#401731",
+        panel: "#472747",
+        tinted: "#193B37",
+        danger: "#492331",
+        info: "#382950",
+        warm: "#453022",
+        amber: "#FFD18D",
+        mutedFill: "#412D49",
+        sky: "#372240",
+        track: "#533959",
+        selected: "#513556",
+        media: "#100A18",
       }
     : dark
       ? {
@@ -123,7 +123,7 @@ function palette(dark: boolean, cute = false) {
 export const themes = {
   dark: palette(true),
   light: palette(false),
-  cute: palette(false, true),
+  cute: palette(true, true),
 };
 export const Theme = createContext(themes.dark);
 export function useTheme() {

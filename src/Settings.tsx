@@ -5,6 +5,7 @@ import {
   Linking,
   PermissionsAndroid,
   Platform,
+  Pressable,
   Switch,
   View,
   Vibration,
@@ -14,7 +15,7 @@ import { get, set } from "./data";
 import { useLanguage } from "./language";
 import { useTheme } from "./theme";
 import { T, I, Tap, Icon } from "./ui";
-import { defaults, Preferences, timeLabel, toggleDay } from "./study";
+import { defaults, Preferences, timeLabel, toggleDay, pulse } from "./study";
 
 const android = Platform.OS === "android";
 const native = requireNativeModule("DrivePacks");
@@ -23,8 +24,9 @@ export function preferences(): Preferences {
 }
 
 export function feedback(p: Preferences, correct: boolean) {
-  if (p.vibrate) Vibration.vibrate(correct ? 30 : 80);
-  if (android && p.sound) void native.answerTone(correct).catch(() => {});
+  if (p.vibrate) Vibration.vibrate(pulse(p.vibrationStyle, correct));
+  if (android && p.sound)
+    void native.answerTone(correct, p.soundStyle).catch(() => {});
 }
 
 export function StudySettings() {
@@ -84,7 +86,10 @@ export function StudySettings() {
     }
   }
   function option(
-    key: Exclude<keyof Preferences, "minute" | "days">,
+    key: Exclude<
+      keyof Preferences,
+      "minute" | "days" | "soundStyle" | "vibrationStyle"
+    >,
     icon: Icon,
     label: string,
   ) {
@@ -102,6 +107,55 @@ export function StudySettings() {
             key === "enabled" ? void enable(v) : save({ [key]: v })
           }
         />
+      </View>
+    );
+  }
+  function styles(key: "soundStyle" | "vibrationStyle") {
+    const sound = key === "soundStyle";
+    const choices = sound
+      ? [
+          ["classic", "Klasyczny", "Classic"],
+          ["soft", "Łagodny", "Soft"],
+          ["bell", "Dzwonek", "Chime"],
+          ["pop", "Bąbelek", "Pop"],
+        ]
+      : [
+          ["classic", "Klasyczne", "Classic"],
+          ["light", "Delikatne", "Light"],
+          ["double", "Podwójne", "Double"],
+          ["strong", "Mocne", "Strong"],
+        ];
+    return (
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {choices.map(([id, pl, english]) => {
+          const selected = id === p[key];
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              style={[
+                s.center,
+                {
+                  flexBasis: "46%",
+                  flexGrow: 1,
+                  minHeight: 44,
+                  borderRadius: 14,
+                  backgroundColor: selected ? accent : mutedFill,
+                },
+              ]}
+              onPress={() => {
+                const change = { [key]: id };
+                save(change);
+                feedback({ ...p, ...change, sound, vibrate: !sound }, true);
+              }}
+            >
+              <T size={14} w={2} c={selected ? onAccent : ink}>
+                {en ? english : pl}
+              </T>
+            </Pressable>
+          );
+        })}
       </View>
     );
   }
@@ -156,10 +210,55 @@ export function StudySettings() {
         )}
         {android &&
           option("sound", "music", en ? "Answer sounds" : "Dźwięki odpowiedzi")}
+        {android && p.sound && styles("soundStyle")}
         {option(
           "vibrate",
           "smartphone",
           en ? "Vibrate on answer" : "Wibracje przy odpowiedzi",
+        )}
+        {p.vibrate && android && styles("vibrationStyle")}
+        {android && (p.sound || p.vibrate) && (
+          <>
+            <View style={s.line} />
+            <T c={muted} size={13}>
+              {en ? "Preview answer feedback" : "Sprawdź reakcję na odpowiedź"}
+            </T>
+            <View style={s.row}>
+              {[true, false].map((ok) => (
+                <Tap
+                  key={String(ok)}
+                  onPress={() => feedback(p, ok)}
+                  style={[
+                    s.flex,
+                    s.row,
+                    s.center,
+                    {
+                      gap: 6,
+                      minHeight: 46,
+                      borderColor: ok ? green : red,
+                      borderWidth: 1,
+                      borderRadius: 14,
+                    },
+                  ]}
+                >
+                  <I
+                    n={ok ? "check-circle" : "x-circle"}
+                    c={ok ? green : red}
+                    size={17}
+                  />
+                  <T size={14} w={2} c={ok ? green : red}>
+                    {ok
+                      ? en
+                        ? "Correct"
+                        : "Poprawna"
+                      : en
+                        ? "Incorrect"
+                        : "Błędna"}
+                  </T>
+                </Tap>
+              ))}
+            </View>
+          </>
         )}
       </View>
       {android && (
@@ -260,46 +359,57 @@ export function Privacy() {
   const en = useLanguage().lang === "en";
   const [open, expand] = useState(false);
   return (
-    <View style={s.card}>
-      <Tap style={[s.row, { minHeight: 44 }]} onPress={() => expand(!open)}>
+    <View style={[s.card, { padding: 0, overflow: "hidden", gap: 0 }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        android_ripple={{ color: muted + "22" }}
+        style={[
+          s.row,
+          { minHeight: 64, paddingHorizontal: 17, paddingVertical: 16 },
+        ]}
+        onPress={() => expand((v) => !v)}
+      >
         <I n="shield" size={19} />
         <T w={2} style={s.flex}>
           {en ? "Privacy policy" : "Polityka prywatności"}
         </T>
         <I n={open ? "chevron-up" : "chevron-down"} size={18} />
-      </Tap>
-      {open && (
-        <>
-          <T size={14} w={0} c={muted}>
-            {en
-              ? "Your progress, bookmarks and settings stay on this device. Reminders run locally. Drive Ready has no accounts, ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
-              : "Postępy, zakładki i ustawienia zostają na urządzeniu. Przypomnienia działają lokalnie. Drive Ready nie ma kont, reklam ani analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
-          </T>
-          <T size={14} w={0} c={muted}>
-            {en
-              ? "Automatic update checks and downloads connect to GitHub, which receives technical data such as your IP address. Answers are not sent. Issue reports you submit on GitHub are public."
-              : "Automatyczne sprawdzanie aktualizacji i pobieranie plików łączy aplikację z GitHubem, który otrzymuje dane techniczne, m.in. adres IP. Aplikacja nie wysyła odpowiedzi. Zgłoszenia opublikowane przez Ciebie na GitHubie są publiczne."}
-          </T>
-          <Tap
-            onPress={() =>
-              void Linking.openURL(
-                "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
-              )
-            }
-          >
-            <T c={green}>
-              {en ? "GitHub privacy statement ↗" : "Prywatność na GitHubie ↗"}
+      </Pressable>
+      <View style={{ paddingHorizontal: 17, paddingBottom: 17, gap: 10 }}>
+        {open && (
+          <>
+            <T size={14} w={0} c={muted}>
+              {en
+                ? "Your progress, bookmarks and settings stay on this device. Reminders run locally. Drive Ready has no accounts, ads or analytics. Clearing app data deletes local progress and downloads. Delete exported backups separately."
+                : "Postępy, zakładki i ustawienia zostają na urządzeniu. Przypomnienia działają lokalnie. Drive Ready nie ma kont, reklam ani analityki. Wyczyszczenie danych aplikacji usuwa lokalny postęp i pobrane materiały. Wyeksportowane kopie usuń osobno."}
             </T>
-          </Tap>
-        </>
-      )}
-      <View style={s.line} />
-      <T w={2}>{en ? "Disclaimer" : "Zastrzeżenie"}</T>
-      <T size={14} w={0} c={muted}>
-        {en
-          ? "Drive Ready is an independent study aid with no government affiliation. Explanations may contain errors. Check the current regulations if in doubt."
-          : "Drive Ready to niezależna pomoc w nauce, bez powiązań z instytucjami państwowymi. Wyjaśnienia mogą zawierać błędy. W razie wątpliwości sprawdź aktualne przepisy."}
-      </T>
+            <T size={14} w={0} c={muted}>
+              {en
+                ? "Automatic update checks and downloads connect to GitHub, which receives technical data such as your IP address. Answers are not sent. Issue reports you submit on GitHub are public."
+                : "Automatyczne sprawdzanie aktualizacji i pobieranie plików łączy aplikację z GitHubem, który otrzymuje dane techniczne, m.in. adres IP. Aplikacja nie wysyła odpowiedzi. Zgłoszenia opublikowane przez Ciebie na GitHubie są publiczne."}
+            </T>
+            <Tap
+              onPress={() =>
+                void Linking.openURL(
+                  "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+                )
+              }
+            >
+              <T c={green}>
+                {en ? "GitHub privacy statement ↗" : "Prywatność na GitHubie ↗"}
+              </T>
+            </Tap>
+          </>
+        )}
+        <View style={s.line} />
+        <T w={2}>{en ? "Disclaimer" : "Zastrzeżenie"}</T>
+        <T size={14} w={0} c={muted}>
+          {en
+            ? "Drive Ready is an independent study aid with no government affiliation. Explanations may contain errors. Check the current regulations if in doubt."
+            : "Drive Ready to niezależna pomoc w nauce, bez powiązań z instytucjami państwowymi. Wyjaśnienia mogą zawierać błędy. W razie wątpliwości sprawdź aktualne przepisy."}
+        </T>
+      </View>
     </View>
   );
 }
