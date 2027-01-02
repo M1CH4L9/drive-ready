@@ -1,5 +1,5 @@
-import React from "react";
-import { Alert, TextInput, View, Switch } from "react-native";
+import React, { useState } from "react";
+import { Alert, Modal, Pressable, TextInput, View, Switch } from "react-native";
 import { useTheme } from "./theme";
 import { Btn, I, T, Tap } from "./ui";
 import { useLanguage } from "./language";
@@ -27,22 +27,16 @@ export function Account({
     paddingHorizontal: 14,
     paddingVertical: 13,
   };
-  function remove() {
-    Alert.alert(
-      t("Usunąć konto?", "Delete account?"),
-      t(
-        "Konto i zsynchronizowane postępy zostaną trwale usunięte z serwera. Na urządzeniu wrócisz do trybu gościa.",
-        "Your account and cloud progress will be permanently deleted. This device will return to guest mode.",
-      ),
-      [
-        { text: t("Anuluj", "Cancel"), style: "cancel" },
-        {
-          text: t("Usuń konto", "Delete account"),
-          style: "destructive",
-          onPress: () => void c.leave(true),
-        },
-      ],
-    );
+  const [deleting, setDeleting] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  function closeDeletion() {
+    setDeleting(false);
+    setConfirmed(false);
+  }
+  function deleteAccount() {
+    if (!confirmed || busy) return;
+    closeDeletion();
+    void c.leave(true);
   }
 
   const text = (pl: string, eng: string) => (
@@ -111,6 +105,73 @@ export function Account({
         </T>
         {signed && <I n={online ? "cloud" : "cloud-off"} c={muted} />}
       </View>
+      <Modal
+        visible={deleting && !!signed}
+        transparent
+        animationType="fade"
+        onRequestClose={closeDeletion}
+      >
+        <View
+          style={[
+            s.flex,
+            s.center,
+            { padding: 20, backgroundColor: "#030911A8" },
+          ]}
+        >
+          <View
+            accessibilityViewIsModal
+            style={[s.card, { width: "100%", maxWidth: 420 }]}
+          >
+            <T size={22} w={3}>
+              {t("Usunąć konto?", "Delete account?")}
+            </T>
+            {text(
+              "Usuniemy konto i zsynchronizowane postępy. Tej operacji nie można cofnąć.",
+              "Your account and synced progress will be permanently deleted.",
+            )}
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: confirmed }}
+              accessibilityLabel={t(
+                "Potwierdzam, że chcę trwale usunąć konto",
+                "I confirm that I want to permanently delete my account",
+              )}
+              style={[s.row, { paddingVertical: 12 }]}
+              onPress={() => setConfirmed((value) => !value)}
+            >
+              <I
+                n={confirmed ? "check-square" : "square"}
+                c={confirmed ? green : muted}
+              />
+              <T style={s.flex}>
+                {t(
+                  "Potwierdzam, że chcę trwale usunąć konto",
+                  "I confirm that I want to permanently delete my account",
+                )}
+              </T>
+            </Pressable>
+            <View
+              style={[
+                s.row,
+                { justifyContent: "space-between", flexWrap: "wrap" },
+              ]}
+            >
+              {link(t("Anuluj", "Cancel"), closeDeletion, ink)}
+              <Pressable
+                accessibilityRole="button"
+                disabled={!confirmed || busy}
+                accessibilityState={{ disabled: !confirmed || busy }}
+                style={{ padding: 12, opacity: confirmed && !busy ? 1 : 0.45 }}
+                onPress={deleteAccount}
+              >
+                <T w={2} c={red}>
+                  {t("Usuń konto", "Delete account")}
+                </T>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
       {account && <T w={2}>{account.email}</T>}
       {!online &&
         text(
@@ -152,8 +213,12 @@ export function Account({
               c.open("recover"),
             )}
             <View style={[s.row, { justifyContent: "space-between" }]}>
+              {link(
+                t("Usuń konto", "Delete account"),
+                () => setDeleting(true),
+                red,
+              )}
               {link(t("Wyloguj się", "Sign out"), () => void c.leave(), ink)}
-              {link(t("Usuń konto", "Delete account"), remove, red)}
             </View>
           </>
         ) : (
